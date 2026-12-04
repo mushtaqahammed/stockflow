@@ -23,6 +23,8 @@ export const STORAGE_KEYS = Object.freeze({
  * The stock values already include the sample orders below, so a fresh
  * install starts with correct stock.
  */
+const DEMO_PRODUCT_DATE = daysAgo(60);
+
 const DEFAULT_PRODUCTS = Object.freeze([
   {
     id: 'PROD-001',
@@ -32,6 +34,8 @@ const DEFAULT_PRODUCTS = Object.freeze([
     price: 25,
     stock: 24,
     lowStockThreshold: 5,
+    createdAt: DEMO_PRODUCT_DATE,
+    updatedAt: DEMO_PRODUCT_DATE,
   },
   {
     id: 'PROD-002',
@@ -41,6 +45,8 @@ const DEFAULT_PRODUCTS = Object.freeze([
     price: 90,
     stock: 12,
     lowStockThreshold: 4,
+    createdAt: DEMO_PRODUCT_DATE,
+    updatedAt: DEMO_PRODUCT_DATE,
   },
   {
     id: 'PROD-003',
@@ -50,6 +56,8 @@ const DEFAULT_PRODUCTS = Object.freeze([
     price: 40,
     stock: 3,
     lowStockThreshold: 5,
+    createdAt: DEMO_PRODUCT_DATE,
+    updatedAt: DEMO_PRODUCT_DATE,
   },
   {
     id: 'PROD-004',
@@ -59,6 +67,8 @@ const DEFAULT_PRODUCTS = Object.freeze([
     price: 280,
     stock: 8,
     lowStockThreshold: 3,
+    createdAt: DEMO_PRODUCT_DATE,
+    updatedAt: DEMO_PRODUCT_DATE,
   },
   {
     id: 'PROD-005',
@@ -68,6 +78,8 @@ const DEFAULT_PRODUCTS = Object.freeze([
     price: 150,
     stock: 0,
     lowStockThreshold: 4,
+    createdAt: DEMO_PRODUCT_DATE,
+    updatedAt: DEMO_PRODUCT_DATE,
   },
   {
     id: 'PROD-006',
@@ -77,6 +89,8 @@ const DEFAULT_PRODUCTS = Object.freeze([
     price: 35,
     stock: 15,
     lowStockThreshold: 5,
+    createdAt: DEMO_PRODUCT_DATE,
+    updatedAt: DEMO_PRODUCT_DATE,
   },
 ]);
 
@@ -161,16 +175,20 @@ function buildSampleOrders() {
 }
 
 /**
- * Older versions of the catalog used "reorderLevel". Inventory now uses one
- * field, "lowStockThreshold", so the old value is carried over once.
+ * Older versions of the catalog used "reorderLevel" and had no timestamps.
+ * This migration carries the old threshold over and adds createdAt/updatedAt
+ * once, without touching any current stock values.
  */
 function normalizeProducts(products) {
   let changed = false;
+  const now = new Date().toISOString();
 
   const normalized = products.map((product) => {
     const hasThreshold = Number.isFinite(Number(product.lowStockThreshold));
+    const hasCreatedAt = typeof product.createdAt === 'string' && product.createdAt !== '';
+    const hasUpdatedAt = typeof product.updatedAt === 'string' && product.updatedAt !== '';
 
-    if (hasThreshold && product.reorderLevel === undefined) {
+    if (hasThreshold && hasCreatedAt && hasUpdatedAt && product.reorderLevel === undefined) {
       return product;
     }
 
@@ -182,8 +200,15 @@ function normalizeProducts(products) {
         ? oldLevel
         : 5;
 
+    const createdAt = hasCreatedAt ? product.createdAt : now;
     const { reorderLevel, ...rest } = product;
-    return { ...rest, lowStockThreshold: threshold };
+
+    return {
+      ...rest,
+      lowStockThreshold: threshold,
+      createdAt,
+      updatedAt: hasUpdatedAt ? product.updatedAt : createdAt,
+    };
   });
 
   return { products: normalized, changed };
@@ -242,6 +267,28 @@ function writeJson(key, value) {
 function readArray(key) {
   const value = readJson(key, []);
   return Array.isArray(value) ? value : [];
+}
+
+/* Shared product helpers --------------------------------------------------- */
+
+export const STOCK_STATUS_LABELS = Object.freeze({
+  in: 'In stock',
+  low: 'Low stock',
+  out: 'Out of stock',
+});
+
+/**
+ * One product can only have one status:
+ * out (0 left), low (at or below its threshold), or in (above the threshold).
+ */
+export function getStockStatus(product) {
+  if (product.stock === 0) {
+    return 'out';
+  }
+  if (product.stock <= product.lowStockThreshold) {
+    return 'low';
+  }
+  return 'in';
 }
 
 /**

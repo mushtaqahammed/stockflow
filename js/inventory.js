@@ -6,14 +6,8 @@
  * here is immediately visible to the Orders module (and the other way around).
  */
 
-import { storage, createId } from './storage.js';
+import { storage, createId, getStockStatus, STOCK_STATUS_LABELS as STATUS_LABELS } from './storage.js';
 import { recordActivity } from './activity-log.js';
-
-const STATUS_LABELS = {
-  in: 'In stock',
-  low: 'Low stock',
-  out: 'Out of stock',
-};
 
 const TYPE_LABELS = {
   increase: 'Increase',
@@ -49,20 +43,6 @@ let historyEmpty;
 let historyCount;
 
 /* Data helpers ------------------------------------------------------------ */
-
-/**
- * One product can only have one status:
- * out (0 left), low (at or below its threshold), or in (above the threshold).
- */
-function getStockStatus(product) {
-  if (product.stock === 0) {
-    return 'out';
-  }
-  if (product.stock <= product.lowStockThreshold) {
-    return 'low';
-  }
-  return 'in';
-}
 
 function findProduct(productId) {
   return products.find((product) => product.id === productId);

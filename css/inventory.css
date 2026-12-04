@@ -71,12 +71,6 @@
   outline: 2px solid var(--purple-100);
 }
 
-.btn-small {
-  padding: 7px 10px;
-  font-size: 11px;
-  border-radius: 6px;
-}
-
 .row-actions {
   display: flex;
   flex-wrap: nowrap;
@@ -88,23 +82,6 @@
   background-color: var(--surface);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-}
-
-/* Stock status badges ----------------------------------------------------- */
-
-.stock-status--in {
-  color: #18794e;
-  background-color: #e7f8ef;
-}
-
-.stock-status--low {
-  color: #9a6700;
-  background-color: #fff4d6;
-}
-
-.stock-status--out {
-  color: #b42346;
-  background-color: #ffe8ee;
 }
 
 /* Adjustment form --------------------------------------------------------- */

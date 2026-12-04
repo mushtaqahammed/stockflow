@@ -18,6 +18,9 @@ const TYPE_LABELS = {
   'stock-increased': 'Stock increased',
   'stock-decreased': 'Stock decreased',
   'threshold-updated': 'Low-stock threshold updated',
+  'product-created': 'Product added',
+  'product-updated': 'Product updated',
+  'product-deleted': 'Product deleted',
   general: 'Activity',
 };
 

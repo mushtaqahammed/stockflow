@@ -359,4 +359,76 @@ A regression run of the order flow also passed **79/79 checks**.
 - [ ] The page is usable on desktop, tablet, and mobile.
 - [ ] Approval given to proceed to the next development stage.
 
+## Stage 8 — Product Management module
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Implementing the Products page: catalog statistics, add/edit/delete, validation, unique SKUs, search, category filtering, and sorting, all on the shared product records.
+
+### What the AI produced
+
+- `pages/products.html`: statistics, add/edit form with field-level errors, search, category filter, sort dropdown, product table, and empty state.
+- `js/products.js`: product CRUD, validation, timestamp handling, delete protection, search, category generation, and non-destructive sorting.
+- `css/products.css`: two-column product form, responsive product table, row actions, and empty state.
+- `js/storage.js`: added `createdAt` and `updatedAt` to the seeded products and the one-time migration, plus shared `getStockStatus()` and `STOCK_STATUS_LABELS`.
+- `js/inventory.js`: now imports the shared stock status helper instead of keeping its own copy.
+- `js/activity-log.js`: added Product added, Product updated, and Product deleted labels.
+- `css/style.css`: moved the reusable `btn-small` and stock status badge styles so Inventory and Products share them.
+- Updated `README.md` and this usage log.
+
+### How it works
+
+- The Products page reads and writes the same `stockflow:products` key as Inventory and Orders.
+- New IDs use `createId('PROD')`; the ID and `createdAt` are preserved when editing, and `updatedAt` changes.
+- Text inputs are trimmed, SKUs are compared case-insensitively, and errors appear under the matching field.
+- A product referenced by any order cannot be deleted, so order history keeps its product snapshot.
+- Category options are generated from the current catalog. Search and category filters combine, and sorting runs on a copy of the filtered array.
+- Stock status uses the shared helper, so the same product shows the same status on Products and Inventory.
+
+### Testing performed
+
+Automated Chromium/CDP verification with **57 checks passing** and no browser console errors:
+
+- Seed catalog fields, timestamps, statistics, status badges, and Edit/Delete actions.
+- Category options and datalist generated from products.
+- Name and SKU search, category filter, combined filtering, empty state, and Clear filters.
+- Price and stock sorting in both directions without changing stored order.
+- Add-form defaults, required-field errors, invalid price/stock/threshold rejection, and duplicate SKU rejection.
+- Successful add with a generated ID, trimmed values, and timestamps.
+- Edit prefill, field updates, preserved ID and `createdAt`, refreshed `updatedAt`, and duplicate SKU rejection on edit.
+- Delete protection for products used by orders, cancelled deletion, and confirmed deletion of an unused product.
+- Category and statistics updates after add and delete.
+- Reload persistence of products and timestamps, with clean filters and a closed form.
+- Inventory showing the edited name, stock, and threshold; Create Order using the edited name, price, stock, and maximum.
+- Order creation reducing shared stock, Inventory reflecting it, and cancellation restoring it once.
+- Existing order details keeping the original product snapshot.
+- Product added, updated, and deleted activity entries.
+- Desktop, tablet, and mobile layouts with no page-level overflow.
+
+### What the AI did not do
+
+- No framework, package, or build tool was added.
+- No second product database was created; `stockflow:products` remains the only catalog.
+- Dashboard metrics were not implemented or changed.
+- No existing files were deleted.
+- Product edits do not rewrite existing order item snapshots.
+
+### Human review checklist
+
+- [ ] Products page shows the six seeded products with correct statuses and statistics.
+- [ ] Adding a valid product generates an ID and appears in the table immediately.
+- [ ] Missing fields, invalid price, stock, and threshold values are rejected with field messages.
+- [ ] Duplicate SKUs are rejected when adding and when editing.
+- [ ] Editing keeps the ID and `createdAt` and refreshes `updatedAt`.
+- [ ] A product used by an order cannot be deleted; an unused product deletes after confirmation.
+- [ ] Search by name and SKU, category filtering, and both filter combinations work.
+- [ ] Price and stock sorting work in both directions.
+- [ ] Reloading keeps products, edits, and deletions.
+- [ ] Inventory and Create Order show the edited name, price, stock, and threshold.
+- [ ] Creating and cancelling an order still adjusts the same shared stock once.
+- [ ] Product added, updated, and deleted entries appear in the Activity Log.
+- [ ] The page is usable on desktop, tablet, and mobile.
+- [ ] Approval given to proceed to the next development stage.
+
 > Update this file at the end of each stage with the prompts used, changes made, and review notes.

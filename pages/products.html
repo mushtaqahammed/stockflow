@@ -29,22 +29,117 @@
           <p class="page-subtitle">Create and maintain the products you sell.</p>
         </div>
         <div class="header-actions">
-          <button class="btn btn-primary" type="button">Add product</button>
+          <button id="add-product-btn" class="btn btn-primary" type="button">Add product</button>
         </div>
       </header>
 
-      <div class="toolbar">
-        <input type="search" placeholder="Search products..." aria-label="Search products">
-        <select aria-label="Filter products by category">
-          <option>All categories</option>
-          <option>Electronics</option>
-          <option>Accessories</option>
-          <option>Other</option>
+      <section class="stats" aria-label="Product summary">
+        <article class="stat-card">
+          <h3>Total products</h3>
+          <p data-stat="total">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>In stock</h3>
+          <p data-stat="in-stock">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Low stock</h3>
+          <p data-stat="low-stock">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Out of stock</h3>
+          <p data-stat="out-stock">0</p>
+        </article>
+      </section>
+
+      <section id="product-form-card" class="card product-form-card" aria-labelledby="product-form-title" hidden>
+        <div class="card-header">
+          <h2 id="product-form-title">Add product</h2>
+          <span class="section-hint">Stock and threshold must be whole numbers.</span>
+        </div>
+
+        <form id="product-form" class="product-form" novalidate>
+          <div class="form-group">
+            <label class="form-field" for="product-name">
+              <span>Product name</span>
+              <input id="product-name" type="text" autocomplete="off" aria-describedby="product-name-error" required>
+            </label>
+            <p id="product-name-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-field" for="product-sku">
+              <span>SKU</span>
+              <input id="product-sku" type="text" autocomplete="off" placeholder="ELEC-006" aria-describedby="product-sku-error" required>
+            </label>
+            <p id="product-sku-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-field" for="product-category">
+              <span>Category</span>
+              <input id="product-category" type="text" autocomplete="off" list="category-suggestions" placeholder="Electronics" aria-describedby="product-category-error" required>
+              <datalist id="category-suggestions"></datalist>
+            </label>
+            <p id="product-category-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-field" for="product-price">
+              <span>Price (USD)</span>
+              <input id="product-price" type="number" min="0.01" step="0.01" inputmode="decimal" aria-describedby="product-price-error" required>
+            </label>
+            <p id="product-price-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-field" for="product-stock">
+              <span>Stock quantity</span>
+              <input id="product-stock" type="number" min="0" step="1" inputmode="numeric" aria-describedby="product-stock-error" required>
+            </label>
+            <p id="product-stock-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-field" for="product-threshold">
+              <span>Low-stock threshold</span>
+              <input id="product-threshold" type="number" min="0" step="1" inputmode="numeric" aria-describedby="product-threshold-error" required>
+            </label>
+            <p id="product-threshold-error" class="field-error" hidden></p>
+          </div>
+
+          <p class="form-note">Stock is shared with Inventory and Orders. Saving this form keeps the quantity shown here.</p>
+
+          <p id="product-form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+          <div class="product-form-actions">
+            <button id="product-submit" class="btn btn-primary" type="submit">Add product</button>
+            <button id="product-cancel" class="btn btn-secondary" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <p id="products-message" class="page-message" role="status" aria-live="polite" hidden></p>
+
+      <div class="toolbar product-toolbar">
+        <input id="product-search" type="search" placeholder="Search by product name or SKU" aria-label="Search products" autocomplete="off">
+        <select id="category-filter" aria-label="Filter products by category">
+          <option value="all">All categories</option>
+        </select>
+        <select id="product-sort" aria-label="Sort products">
+          <option value="default">Default order</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="stock-asc">Stock: Low to High</option>
+          <option value="stock-desc">Stock: High to Low</option>
         </select>
       </div>
 
-      <section class="table-container" aria-label="Product list">
+      <p id="products-status" class="sr-only" aria-live="polite"></p>
+
+      <section id="products-table-wrap" class="table-container" aria-label="Product list">
         <table class="products-table">
+          <caption class="sr-only">Products with SKU, category, price, stock, threshold, status, and actions</caption>
           <thead>
             <tr>
               <th scope="col">Product</th>
@@ -52,21 +147,20 @@
               <th scope="col">Category</th>
               <th scope="col">Price</th>
               <th scope="col">Stock</th>
+              <th scope="col">Low stock threshold</th>
+              <th scope="col">Status</th>
               <th scope="col">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td colspan="6">
-                <div class="empty-state">
-                  <strong>No products yet</strong>
-                  <p>Product creation and editing will be connected in a later stage.</p>
-                </div>
-              </td>
-            </tr>
-          </tbody>
+          <tbody id="products-body"></tbody>
         </table>
       </section>
+
+      <div id="products-empty" class="empty-state" hidden>
+        <strong id="products-empty-title">No products match your search</strong>
+        <p id="products-empty-hint">Try a different product name, SKU, or category.</p>
+        <button id="clear-product-filters" class="btn btn-secondary" type="button">Clear filters</button>
+      </div>
     </main>
   </div>
 

@@ -2,7 +2,7 @@
 
 A lightweight inventory and order management application built with plain HTML5, CSS3, and vanilla JavaScript (ES6+). Orders, products, stock adjustments, and activity entries are persisted in the browser with LocalStorage.
 
-> **Project stage:** 7 — Inventory Management. Stock can be searched, filtered, increased, decreased, and given a low-stock threshold. Every adjustment is recorded in history and the Activity Log, and inventory shares the same product records as Orders. Product CRUD and dashboard data remain placeholders for later stages.
+> **Project stage:** 8 — Product Management. Products can be added, edited, deleted, searched, filtered by category, and sorted by price or stock. Product Management, Inventory, and Orders all share the same product records. Dashboard data remains a placeholder for a later stage.
 
 ## Tech stack
 
@@ -37,7 +37,7 @@ stockflow/
 ├── js/
 │   ├── app.js                  # Shared bootstrap and page module initialization
 │   ├── dashboard.js            # Dashboard statistics (placeholder)
-│   ├── products.js             # Product CRUD (placeholder)
+│   ├── products.js             # Product CRUD, search, category filter, and sorting
 │   ├── inventory.js            # Inventory dashboard, stock adjustments, and history
 │   ├── orders.js               # Shared order data, rules, and Orders page
 │   ├── create-order.js         # Create Order page behavior
@@ -57,7 +57,7 @@ stockflow/
 | Page | File | Responsibility |
 | --- | --- | --- |
 | Dashboard | `pages/dashboard.html` | Summary cards and quick links (placeholder data) |
-| Products | `pages/products.html` | Product table shell with search controls |
+| Products | `pages/products.html` | Product statistics, add/edit form, search, category filter, sorting, and the product table with Edit/Delete actions |
 | Inventory | `pages/inventory.html` | Stock statistics, searchable/filterable product table, threshold editing, stock adjustments, and adjustment history |
 | Orders | `pages/orders.html` | Table of all orders, statistics, search, status filter, one Create order button, View details links |
 | Create Order | `pages/create-order.html` | Customer information, product selection, live totals, validation, order creation |
@@ -77,6 +77,17 @@ The active navigation item is marked with `class="active"` and `aria-current="pa
    - Completed: no actions, locked message
    - Cancelled: no actions, stock-restored message
 5. **Back to orders** and **Cancel** return to `orders.html`. Navigating directly to details with a missing or unknown ID shows an "Order not found" state.
+
+## How Product Management works
+
+1. **Statistics** are calculated from the shared catalog: total products plus In stock, Low stock, and Out of stock counts using the same status rule as Inventory.
+2. **Add product** opens a form with name, SKU, category, price, stock, and low-stock threshold. The ID is generated automatically with `createId('PROD')`, never from an array index.
+3. **Edit product** loads the selected record into the same form. The product ID and `createdAt` stay unchanged; `updatedAt` is refreshed on save.
+4. **Validation** trims text fields and shows messages next to the relevant input. Name, SKU, and category are required; price must be positive; stock and threshold must be whole numbers of 0 or more; SKUs are unique case-insensitively.
+5. **Delete protection** counts orders that reference the product. A referenced product cannot be deleted, so order history keeps its product snapshot. Unused products are deleted only after a confirmation dialog.
+6. **Search and filtering** match product name or SKU, filter by category, and work together. Category options are generated from the current catalog and update after add, edit, or delete.
+7. **Sorting** by price or stock copies the filtered array before sorting, so the stored product order is never changed. The default order is the stored order.
+8. **Shared records** mean a rename, price change, or stock change here is immediately visible in Inventory and in the Create Order product picker.
 
 ## How Inventory Management works
 
@@ -114,6 +125,28 @@ Stage 5 had two ways to create an order: the persisted **Add order** dialog insi
 | Reason required | Every adjustment needs a reason so the history explains why stock changed. |
 | Shared stock | Inventory and Orders both read and write `stockflow:products`; no second stock value exists. |
 | Single restore | Order cancellation is the only restore path, and it refuses a second cancellation. |
+| Unique SKU | A SKU cannot match another product, ignoring case and surrounding spaces, when adding or editing. |
+| Product delete guard | A product referenced by any order cannot be deleted; order items keep their own name and price snapshot. |
+| Product timestamps | Adding sets `createdAt` and `updatedAt`; editing keeps `createdAt` and refreshes `updatedAt`. |
+| Catalog sorting | Sorting works on a copy of the filtered array and never rewrites the stored product order. |
+
+## Product data shape
+
+```js
+{
+  id: "PROD-001",
+  name: "Wireless Mouse",
+  sku: "ELEC-001",
+  category: "Electronics",
+  price: 25,
+  stock: 24,
+  lowStockThreshold: 5,
+  createdAt: "2026-10-05T06:11:40.428Z",
+  updatedAt: "2026-10-05T06:11:40.428Z"
+}
+```
+
+The same record is read by Products, Inventory, and the Create Order picker. Orders also keep a snapshot of the product name and price at the time of sale, so editing or deleting a product does not rewrite existing order history.
 
 ## Order data shape
 
@@ -162,7 +195,7 @@ Stage 5 had two ways to create an order: the persisted **Add order** dialog insi
 
 | Key | Contents |
 | --- | --- |
-| `stockflow:products` | Shared product catalog with stock levels, prices, categories, and `lowStockThreshold` |
+| `stockflow:products` | Shared product catalog with SKUs, categories, prices, stock levels, `lowStockThreshold`, and timestamps |
 | `stockflow:orders` | Created orders, newest first |
 | `stockflow:activities` | Latest 200 activity entries, newest first |
 | `stockflow:adjustments` | Manual stock adjustments, newest first |
@@ -178,6 +211,9 @@ Activity entries contain a unique ID, a description, a type, and an ISO timestam
 - Stock increased
 - Stock decreased
 - Low-stock threshold updated
+- Product added
+- Product updated
+- Product deleted
 
 ## CSS organization
 
@@ -185,7 +221,7 @@ Activity entries contain a unique ID, a description, a type, and an ISO timestam
 | --- | --- |
 | `css/style.css` | Reset, design tokens, app shell, sidebar, header, buttons, status badges, page messages, form fields, cards, tables, toolbar, responsive rules |
 | `css/dashboard.css` | Dashboard grid and quick-action links |
-| `css/products.css` | Product table column layout |
+| `css/products.css` | Product form, product table column layout, actions, and empty state |
 | `css/inventory.css` | Inventory table columns, threshold editor, stock badges, adjustment form, and history table |
 | `css/orders.css` | Order table columns, customer cell, and View details link |
 | `css/create-order.css` | Customer fields, product picker, and order summary layout |
@@ -200,7 +236,7 @@ Shared components live in `style.css`; page-specific files only contain rules fo
 | --- | --- |
 | `js/app.js` | Seeds storage and initializes the module for the current `data-page` |
 | `js/dashboard.js` | Dashboard metrics and recent activity (placeholder) |
-| `js/products.js` | Product CRUD (placeholder) |
+| `js/products.js` | Product statistics, add/edit form, validation, delete guard, search, category filtering, and sorting |
 | `js/inventory.js` | Inventory statistics, search/filter, threshold editing, stock adjustment validation, and history rendering |
 | `js/orders.js` | Shared order data functions (`createOrder`, `updateOrderStatus`, `cancelOrder`, lookups, formatting) and the Orders list page |
 | `js/create-order.js` | Product picker, stock limits, customer validation, summary totals, redirect on success |
@@ -228,7 +264,29 @@ Opening `index.html` redirects to `pages/dashboard.html`. Each page can also be 
 
 ## Tested scenarios
 
-The order flow was verified in a real Chromium session with **79 automated checks**, and the inventory flow with **59 automated checks**; both runs had no browser console errors.
+The order flow was verified in a real Chromium session with **79 automated checks**, the inventory flow with **59 automated checks**, and the product catalog with **57 automated checks**; every run had no browser console errors.
+
+### Products
+
+1. The seeded catalog shows all six products with ID, SKU, category, price, stock, threshold, status, and Edit/Delete actions.
+2. Statistics match the status rule: 6 total, 4 in stock, 1 low stock, 1 out of stock.
+3. Category options are generated from stored products and the category datalist is populated.
+4. Search finds a product by name and by SKU, case-insensitively.
+5. The category filter works alone and combined with search; no matches show the empty state.
+6. **Clear filters** restores the full table and resets the search, category, and sort.
+7. Price and stock sort in both directions and never reorder the stored catalog.
+8. Adding a product generates a unique `PROD-` ID and sets `createdAt` and `updatedAt`.
+9. Missing fields, invalid price, negative or decimal stock, and decimal thresholds are rejected with field messages.
+10. Duplicate SKUs are rejected case-insensitively when adding and when editing.
+11. Editing updates the record, preserves the ID and `createdAt`, and refreshes `updatedAt`.
+12. A product referenced by an order cannot be deleted; an unused product is deleted after confirmation, and cancelling the dialog keeps it.
+13. Added and deleted categories update the filter and statistics immediately.
+14. Products and timestamps persist across a reload.
+15. Inventory shows the edited name, stock, and threshold; Create Order uses the edited name, price, stock, and quantity maximum.
+16. Creating an order reduces the same stock, Inventory reflects it, and cancelling restores it once.
+17. Existing order details keep their original product name and price snapshot.
+18. Product added, updated, and deleted activities appear beside the existing order activities.
+19. Desktop, tablet, and mobile layouts have no page-level overflow; the product table scrolls inside its container.
 
 ### Orders
 

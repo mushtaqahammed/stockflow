@@ -217,6 +217,12 @@ button {
   border-color: #971c3a;
 }
 
+.btn-small {
+  padding: 7px 10px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
 /* Status badges ---------------------------------------------------------- */
 
 .status-badge {
@@ -247,6 +253,21 @@ button {
 }
 
 .status-badge--cancelled {
+  color: #b42346;
+  background-color: #ffe8ee;
+}
+
+.stock-status--in {
+  color: #18794e;
+  background-color: #e7f8ef;
+}
+
+.stock-status--low {
+  color: #9a6700;
+  background-color: #fff4d6;
+}
+
+.stock-status--out {
   color: #b42346;
   background-color: #ffe8ee;
 }

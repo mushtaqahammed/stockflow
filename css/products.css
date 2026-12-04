@@ -1,32 +1,170 @@
 /* ==========================================================================
    Products page styles
-   Shared toolbar and table styles live in style.css.
+   Shared cards, stats, tables, buttons, badges, and messages live in style.css.
    ========================================================================== */
 
+/* Product form ------------------------------------------------------------ */
+
+.product-form-card {
+  margin-bottom: 22px;
+}
+
+.product-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.field-error {
+  color: #b42346;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.form-note {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  background-color: #faf9ff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.product-form .form-message {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.product-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+/* Toolbar ----------------------------------------------------------------- */
+
+.product-toolbar {
+  flex-wrap: wrap;
+}
+
+.product-toolbar select {
+  flex: 0 1 190px;
+}
+
+/* Product table ----------------------------------------------------------- */
+
 .products-table {
-  min-width: 760px;
+  min-width: 1040px;
 }
 
 .products-table th:nth-child(1) {
-  width: 30%;
+  width: 20%;
 }
 
 .products-table th:nth-child(2) {
-  width: 16%;
+  width: 11%;
 }
 
 .products-table th:nth-child(3) {
-  width: 18%;
-}
-
-.products-table th:nth-child(4) {
   width: 12%;
 }
 
-.products-table th:nth-child(5) {
+.products-table th:nth-child(4) {
   width: 10%;
 }
 
+.products-table th:nth-child(5) {
+  width: 9%;
+}
+
 .products-table th:nth-child(6) {
-  width: 14%;
+  width: 11%;
+}
+
+.products-table th:nth-child(7) {
+  width: 11%;
+}
+
+.products-table th:nth-child(8) {
+  width: 16%;
+}
+
+.product-sku {
+  color: var(--muted);
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.product-price,
+.product-stock {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.product-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.product-delete-btn {
+  color: #b42346;
+  border-color: #ffc9d6;
+}
+
+.product-delete-btn:hover {
+  color: #b42346;
+  background-color: #ffe8ee;
+  border-color: #ffc9d6;
+}
+
+#products-empty {
+  margin-bottom: 22px;
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .product-form-card .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .product-form {
+    grid-template-columns: 1fr;
+  }
+
+  .form-note,
+  .product-form .form-message,
+  .product-form-actions {
+    grid-column: auto;
+  }
+
+  .product-form-actions .btn {
+    flex: 1;
+  }
+
+  .product-toolbar {
+    flex-direction: column;
+  }
+
+  .product-toolbar select {
+    width: 100%;
+    flex-basis: auto;
+  }
 }
