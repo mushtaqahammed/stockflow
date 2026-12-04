@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Dashboard page styles
+   ========================================================================== */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.dashboard-grid .card {
+  height: 100%;
+}
+
+.quick-links {
+  display: grid;
+  gap: 10px;
+}
+
+.quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  color: var(--purple-500);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  background-color: var(--purple-50);
+  border: 1px solid var(--purple-100);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.quick-link:hover {
+  background-color: var(--purple-100);
+  border-color: #ddd4fb;
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

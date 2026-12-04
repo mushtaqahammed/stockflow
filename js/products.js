@@ -2,7 +2,7 @@
  * products.js
  * Responsibility: product catalog — create, read, update, and delete products.
  *
- * Stage 1: placeholder module only.
+ * Placeholder: product CRUD will be implemented in a later stage.
  */
 
 export const products = {

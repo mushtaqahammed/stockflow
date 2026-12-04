@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StockFlow dashboard overview">
+  <title>Dashboard | StockFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body data-page="dashboard">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">StockFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="dashboard.html" class="active" aria-current="page">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="orders.html">Orders</a>
+        <a href="activity-log.html">Activity Log</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="page-subtitle">Overview of your inventory and orders.</p>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-secondary" href="activity-log.html">View activity</a>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Dashboard summary">
+        <article class="stat-card">
+          <h3>Total products</h3>
+          <p>0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Low stock items</h3>
+          <p>0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Orders today</h3>
+          <p>0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Revenue</h3>
+          <p>$0.00</p>
+        </article>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="card" aria-labelledby="recent-activity-heading">
+          <div class="card-header">
+            <h2 id="recent-activity-heading">Recent activity</h2>
+            <a href="activity-log.html">View all</a>
+          </div>
+          <div class="empty-state">
+            <strong>No activity yet</strong>
+            <p>Product, stock, and order events will appear here.</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="quick-actions-heading">
+          <div class="card-header">
+            <h2 id="quick-actions-heading">Quick actions</h2>
+          </div>
+          <div class="quick-links">
+            <a class="quick-link" href="products.html">
+              <span>Manage products</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="quick-link" href="inventory.html">
+              <span>Review inventory</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="quick-link" href="orders.html">
+              <span>View orders</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="quick-link" href="activity-log.html">
+              <span>Activity history</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 /**
  * app.js
- * Application entry point. Imports every feature module, verifies the module
- * graph, and runs each module's placeholder init() once the DOM is ready.
+ * Shared application bootstrap. Initializes the storage layer and only the
+ * feature module that belongs to the current page.
  *
- * Stage 1: scaffolding only — no application features are implemented yet.
+ * The active page is declared with <body data-page="...">.
  */
 
 import { storage } from './storage.js';
@@ -13,11 +13,25 @@ import { orders } from './orders.js';
 import { dashboard } from './dashboard.js';
 import { activityLog } from './activity-log.js';
 
-const modules = [storage, products, inventory, orders, dashboard, activityLog];
+const PAGE_MODULES = {
+  dashboard,
+  products,
+  inventory,
+  orders,
+  'activity-log': activityLog,
+};
 
 function bootstrap() {
-  modules.forEach((module) => module.init());
-  console.info(`[StockFlow] ${modules.length} modules ready.`);
+  storage.init();
+
+  const page = document.body.dataset.page;
+  const pageModule = PAGE_MODULES[page];
+
+  if (pageModule) {
+    pageModule.init();
+  }
+
+  console.info(`[StockFlow] ${page ?? 'application'} page ready.`);
 }
 
 if (document.readyState === 'loading') {

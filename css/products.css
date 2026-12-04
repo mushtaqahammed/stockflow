@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Products page styles
+   Shared toolbar and table styles live in style.css.
+   ========================================================================== */
+
+.products-table {
+  min-width: 760px;
+}
+
+.products-table th:nth-child(1) {
+  width: 30%;
+}
+
+.products-table th:nth-child(2) {
+  width: 16%;
+}
+
+.products-table th:nth-child(3) {
+  width: 18%;
+}
+
+.products-table th:nth-child(4) {
+  width: 12%;
+}
+
+.products-table th:nth-child(5) {
+  width: 10%;
+}
+
+.products-table th:nth-child(6) {
+  width: 14%;
+}

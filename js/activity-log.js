@@ -2,7 +2,7 @@
  * activity-log.js
  * Responsibility: chronological record of user actions across the application.
  *
- * Stage 1: placeholder module only.
+ * Placeholder: activity persistence will be implemented in a later stage.
  */
 
 export const activityLog = {

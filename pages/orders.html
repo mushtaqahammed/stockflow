@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review and manage StockFlow orders">
+  <title>Orders | StockFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/orders.css">
+</head>
+<body data-page="orders">
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-dots" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="1.6" fill="currentColor"></circle>
+      <circle cx="12" cy="12" r="1.6" fill="currentColor"></circle>
+      <circle cx="12" cy="19" r="1.6" fill="currentColor"></circle>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">StockFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="orders.html" class="active" aria-current="page">Orders</a>
+        <a href="activity-log.html">Activity Log</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div>
+          <h1>Orders</h1>
+          <p class="page-subtitle">Review and manage customer orders.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" type="button">Add order</button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Order summary">
+        <article class="stat-card">
+          <h3>Total orders</h3>
+          <p data-stat="total">3,922</p>
+        </article>
+        <article class="stat-card">
+          <h3>New orders</h3>
+          <p data-stat="new">998</p>
+        </article>
+        <article class="stat-card">
+          <h3>Completed orders</h3>
+          <p data-stat="completed">2,899</p>
+        </article>
+        <article class="stat-card">
+          <h3>Cancelled orders</h3>
+          <p data-stat="cancelled">500</p>
+        </article>
+      </section>
+
+      <div class="period-tabs" role="tablist" aria-label="Order period">
+        <button class="period-tab" type="button" role="tab" aria-selected="false" data-period="weekly">Weekly</button>
+        <button class="period-tab is-active" type="button" role="tab" aria-selected="true" data-period="monthly">Monthly</button>
+        <button class="period-tab" type="button" role="tab" aria-selected="false" data-period="yearly">Yearly</button>
+      </div>
+
+      <div class="toolbar">
+        <input id="order-search" type="search" placeholder="Search your order id" aria-label="Search orders" autocomplete="off">
+        <select id="status-filter" aria-label="Filter orders by status">
+          <option value="all">All status</option>
+          <option value="Confirm">Confirm</option>
+          <option value="Cancel">Cancel</option>
+          <option value="Warning">Warning</option>
+        </select>
+      </div>
+
+      <p id="orders-status" class="sr-only" aria-live="polite"></p>
+
+      <section class="table-container" aria-label="Order list">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th scope="col">Product name</th>
+              <th scope="col">Customer name</th>
+              <th scope="col">Order id</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </section>
+
+      <nav class="pagination" aria-label="Order list pages">
+        <button class="page-step" type="button">Previous</button>
+        <div class="page-numbers">
+          <button class="page-number is-active" type="button" aria-current="page">1</button>
+          <button class="page-number" type="button">2</button>
+          <button class="page-number" type="button">3</button>
+          <span class="page-ellipsis">...</span>
+          <button class="page-number" type="button">11</button>
+          <button class="page-number" type="button">12</button>
+          <button class="page-number" type="button">13</button>
+          <button class="page-number" type="button">14</button>
+        </div>
+        <button class="page-step" type="button">Next</button>
+      </nav>
+    </main>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

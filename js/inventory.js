@@ -2,7 +2,7 @@
  * inventory.js
  * Responsibility: stock levels, adjustments, and low-stock tracking.
  *
- * Stage 1: placeholder module only.
+ * Placeholder: inventory data wiring will be implemented in a later stage.
  */
 
 export const inventory = {

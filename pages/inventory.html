@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Track StockFlow stock levels">
+  <title>Inventory | StockFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/inventory.css">
+</head>
+<body data-page="inventory">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">StockFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="inventory.html" class="active" aria-current="page">Inventory</a>
+        <a href="orders.html">Orders</a>
+        <a href="activity-log.html">Activity Log</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div>
+          <h1>Inventory</h1>
+          <p class="page-subtitle">Track stock levels and low-stock items.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" type="button">Adjust stock</button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Inventory summary">
+        <article class="stat-card">
+          <h3>Total SKUs</h3>
+          <p>0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Low stock</h3>
+          <p>0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Out of stock</h3>
+          <p>0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Stock value</h3>
+          <p>$0.00</p>
+        </article>
+      </section>
+
+      <div class="toolbar">
+        <input type="search" placeholder="Search inventory..." aria-label="Search inventory">
+        <select aria-label="Filter inventory by status">
+          <option>All stock</option>
+          <option>In stock</option>
+          <option>Low stock</option>
+          <option>Out of stock</option>
+        </select>
+      </div>
+
+      <section class="table-container" aria-label="Inventory list">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">SKU</th>
+              <th scope="col">On hand</th>
+              <th scope="col">Reorder level</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <strong>No inventory records yet</strong>
+                  <p>Stock adjustments and low-stock tracking will be added in a later stage.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StockFlow activity history">
+  <title>Activity Log | StockFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/activity-log.css">
+</head>
+<body data-page="activity-log">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">StockFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="orders.html">Orders</a>
+        <a href="activity-log.html" class="active" aria-current="page">Activity Log</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div>
+          <h1>Activity Log</h1>
+          <p class="page-subtitle">A chronological history of actions in StockFlow.</p>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-secondary" href="dashboard.html">Back to dashboard</a>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="activity-timeline-heading">
+        <div class="card-header">
+          <h2 id="activity-timeline-heading">Recent activity</h2>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline-item">
+            <h3 class="timeline-title">Project structure organized</h3>
+            <p class="timeline-description">All application pages are now connected through the shared sidebar navigation.</p>
+            <span class="timeline-time">Today</span>
+          </li>
+          <li class="timeline-item">
+            <h3 class="timeline-title">Orders page prepared</h3>
+            <p class="timeline-description">Order filtering, period controls, and the order table are available.</p>
+            <span class="timeline-time">Today</span>
+          </li>
+          <li class="timeline-item">
+            <h3 class="timeline-title">StockFlow initialized</h3>
+            <p class="timeline-description">The application workspace and shared styles were created.</p>
+            <span class="timeline-time">Earlier</span>
+          </li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

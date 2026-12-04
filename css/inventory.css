@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Inventory page styles
+   Shared toolbar and table styles live in style.css.
+   ========================================================================== */
+
+.inventory-table {
+  min-width: 760px;
+}
+
+.inventory-table th:nth-child(1) {
+  width: 26%;
+}
+
+.inventory-table th:nth-child(2) {
+  width: 16%;
+}
+
+.inventory-table th:nth-child(3) {
+  width: 13%;
+}
+
+.inventory-table th:nth-child(4) {
+  width: 17%;
+}
+
+.inventory-table th:nth-child(5) {
+  width: 14%;
+}
+
+.inventory-table th:nth-child(6) {
+  width: 14%;
+}

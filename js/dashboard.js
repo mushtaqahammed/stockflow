@@ -1,8 +1,8 @@
 /**
  * dashboard.js
- * Responsibility: overview metrics and summary widgets for the landing view.
+ * Responsibility: overview metrics and recent activity for the dashboard.
  *
- * Stage 1: placeholder module only.
+ * Placeholder: dashboard data wiring will be implemented in a later stage.
  */
 
 export const dashboard = {

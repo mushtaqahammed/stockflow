@@ -3,7 +3,7 @@
  * Responsibility: persistence layer. Will provide a small, namespaced API for
  * reading and writing StockFlow data in browser LocalStorage.
  *
- * Stage 1: placeholder module only.
+ * Placeholder: save/load helpers will be implemented in a later stage.
  */
 
 export const storage = {
