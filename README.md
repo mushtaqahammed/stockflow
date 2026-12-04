@@ -1,8 +1,8 @@
 # StockFlow — Smart Inventory & Order Management System
 
-A lightweight inventory and order management application built with plain HTML5, CSS3, and vanilla JavaScript (ES6+). Orders, products, and activity entries are persisted in the browser with LocalStorage.
+A lightweight inventory and order management application built with plain HTML5, CSS3, and vanilla JavaScript (ES6+). Orders, products, stock adjustments, and activity entries are persisted in the browser with LocalStorage.
 
-> **Project stage:** 6 — Clean three-page order flow. Orders can be created, listed, searched, filtered, inspected, advanced, and cancelled. The duplicate Add Order dialog has been removed. Product CRUD and inventory management remain placeholders for later stages.
+> **Project stage:** 7 — Inventory Management. Stock can be searched, filtered, increased, decreased, and given a low-stock threshold. Every adjustment is recorded in history and the Activity Log, and inventory shares the same product records as Orders. Product CRUD and dashboard data remain placeholders for later stages.
 
 ## Tech stack
 
@@ -38,12 +38,12 @@ stockflow/
 │   ├── app.js                  # Shared bootstrap and page module initialization
 │   ├── dashboard.js            # Dashboard statistics (placeholder)
 │   ├── products.js             # Product CRUD (placeholder)
-│   ├── inventory.js            # Stock management (placeholder)
+│   ├── inventory.js            # Inventory dashboard, stock adjustments, and history
 │   ├── orders.js               # Shared order data, rules, and Orders page
 │   ├── create-order.js         # Create Order page behavior
 │   ├── order-details.js        # Order Details page behavior
 │   ├── activity-log.js         # Activity recording and timeline rendering
-│   └── storage.js              # LocalStorage keys, helpers, seed data
+│   └── storage.js              # LocalStorage keys, helpers, seed products, orders, and adjustments
 ├── assets/
 │   └── images/                 # Favicon and local images
 ├── docs/                       # Project documentation and notes
@@ -58,7 +58,7 @@ stockflow/
 | --- | --- | --- |
 | Dashboard | `pages/dashboard.html` | Summary cards and quick links (placeholder data) |
 | Products | `pages/products.html` | Product table shell with search controls |
-| Inventory | `pages/inventory.html` | Inventory summary and stock table shell |
+| Inventory | `pages/inventory.html` | Stock statistics, searchable/filterable product table, threshold editing, stock adjustments, and adjustment history |
 | Orders | `pages/orders.html` | Table of all orders, statistics, search, status filter, one Create order button, View details links |
 | Create Order | `pages/create-order.html` | Customer information, product selection, live totals, validation, order creation |
 | Order Details | `pages/order-details.html` | Full details for the order selected by `?id=ORD-xxx`, with status-based actions |
@@ -77,6 +77,18 @@ The active navigation item is marked with `class="active"` and `aria-current="pa
    - Completed: no actions, locked message
    - Cancelled: no actions, stock-restored message
 5. **Back to orders** and **Cancel** return to `orders.html`. Navigating directly to details with a missing or unknown ID shows an "Order not found" state.
+
+## How Inventory Management works
+
+1. **Dashboard statistics** are recalculated from the product records every time stock or a threshold changes: Total products, In stock, Low stock, and Out of stock.
+2. **Stock status** uses one rule: `stock === 0` is Out of stock; `stock > 0 && stock <= lowStockThreshold` is Low stock; anything above the threshold is In stock.
+3. **Search and filter** narrow the table by product name or SKU and by stock status. When nothing matches, the table is replaced by an empty state with a **Clear filters** button.
+4. **Threshold editing** is inline. Each row has a number input and a **Save** button. Saving validates the value, updates the product, recalculates statistics, and records an activity entry.
+5. **Row actions** preselect the product and adjustment type in the form below the table, so the user does not have to find the product again.
+6. **The adjustment form** asks for a product, Increase or Decrease, a whole-number quantity, and a reason. A preview shows the previous and new stock before saving.
+7. **Confirmation** appears before every stock adjustment. Cancelling the confirmation leaves the product untouched and writes no history.
+8. **History** records the date and time, product, SKU, type, quantity, previous stock, new stock, and reason. The newest adjustment is always first.
+9. **Orders integration** uses the same `stockflow:products` records. Creating an order reduces stock and cancelling restores it, so Inventory and Orders can never show different stock values.
 
 ## Duplicate functionality removed
 
@@ -97,6 +109,11 @@ Stage 5 had two ways to create an order: the persisted **Add order** dialog insi
 | Single restoration | A Cancelled order returns early, so calling cancel twice does not restore stock or add activity again. |
 | Completed protection | Completed orders have no allowed next status and cannot be cancelled or returned to Pending. |
 | Workflow | Only `Pending → Processing → Completed` and `Pending/Processing → Cancelled` are allowed. |
+| Positive quantity | Stock adjustments require a whole number greater than 0. Zero, negative, and decimal values are rejected. |
+| No negative stock | A decrease greater than the current stock is rejected before any product is written. |
+| Reason required | Every adjustment needs a reason so the history explains why stock changed. |
+| Shared stock | Inventory and Orders both read and write `stockflow:products`; no second stock value exists. |
+| Single restore | Order cancellation is the only restore path, and it refuses a second cancellation. |
 
 ## Order data shape
 
@@ -122,24 +139,45 @@ Stage 5 had two ways to create an order: the persisted **Add order** dialog insi
 }
 ```
 
+## Adjustment data shape
+
+```js
+{
+  id: "ADJ-9F2C41AB",
+  productId: "PROD-001",
+  productName: "Wireless Mouse",
+  sku: "ELEC-001",
+  type: "increase",        // "increase" or "decrease"
+  quantity: 10,
+  previousStock: 25,
+  newStock: 35,
+  reason: "New Purchase",
+  createdAt: "2026-12-04T10:55:00.000Z"
+}
+```
+
 ## LocalStorage
 
 `js/storage.js` owns all persistence and namespaces the keys:
 
 | Key | Contents |
 | --- | --- |
-| `stockflow:products` | Product catalog with stock levels and reorder points |
+| `stockflow:products` | Shared product catalog with stock levels, prices, categories, and `lowStockThreshold` |
 | `stockflow:orders` | Created orders, newest first |
 | `stockflow:activities` | Latest 200 activity entries, newest first |
+| `stockflow:adjustments` | Manual stock adjustments, newest first |
 
-On first run the module seeds six demo products and four sample orders (one Pending, one Processing, one Completed, one Cancelled) so all three order pages have data immediately. Existing data is never overwritten. If you already have orders stored from an earlier run, those orders are kept instead of the samples.
+On first run the module seeds six demo products, four sample orders (one Pending, one Processing, one Completed, one Cancelled), and two sample stock adjustments so all pages have data immediately. Existing data is never overwritten. If you already have products stored from an earlier stage, their old `reorderLevel` value is migrated once to `lowStockThreshold` and their current stock is kept.
 
-Activity entries contain a unique ID, a description, a type, and an ISO timestamp. The order modules record:
+Activity entries contain a unique ID, a description, a type, and an ISO timestamp. The order and inventory modules record:
 
 - New order created
 - Order status updated
 - Order cancelled
 - Stock restored after cancellation
+- Stock increased
+- Stock decreased
+- Low-stock threshold updated
 
 ## CSS organization
 
@@ -148,7 +186,7 @@ Activity entries contain a unique ID, a description, a type, and an ISO timestam
 | `css/style.css` | Reset, design tokens, app shell, sidebar, header, buttons, status badges, page messages, form fields, cards, tables, toolbar, responsive rules |
 | `css/dashboard.css` | Dashboard grid and quick-action links |
 | `css/products.css` | Product table column layout |
-| `css/inventory.css` | Inventory table column layout |
+| `css/inventory.css` | Inventory table columns, threshold editor, stock badges, adjustment form, and history table |
 | `css/orders.css` | Order table columns, customer cell, and View details link |
 | `css/create-order.css` | Customer fields, product picker, and order summary layout |
 | `css/order-details.css` | Order summary header, metadata grid, items table, and actions |
@@ -163,12 +201,12 @@ Shared components live in `style.css`; page-specific files only contain rules fo
 | `js/app.js` | Seeds storage and initializes the module for the current `data-page` |
 | `js/dashboard.js` | Dashboard metrics and recent activity (placeholder) |
 | `js/products.js` | Product CRUD (placeholder) |
-| `js/inventory.js` | Stock management (placeholder) |
+| `js/inventory.js` | Inventory statistics, search/filter, threshold editing, stock adjustment validation, and history rendering |
 | `js/orders.js` | Shared order data functions (`createOrder`, `updateOrderStatus`, `cancelOrder`, lookups, formatting) and the Orders list page |
 | `js/create-order.js` | Product picker, stock limits, customer validation, summary totals, redirect on success |
 | `js/order-details.js` | Reads `?id=`, renders one order, and runs the status-based actions |
 | `js/activity-log.js` | `recordActivity()` shared helper and Activity Log page timeline |
-| `js/storage.js` | LocalStorage read/write API, keys, unique ID helper, seed products and sample orders |
+| `js/storage.js` | LocalStorage read/write API, keys, unique ID helper, seed products, sample orders, and sample adjustments |
 
 Each page declares its module through `<body data-page="...">`, so `app.js` initializes only the relevant page module. All JavaScript files use ES modules.
 
@@ -190,7 +228,9 @@ Opening `index.html` redirects to `pages/dashboard.html`. Each page can also be 
 
 ## Tested scenarios
 
-The three-page flow was verified in a real Chromium session with **79 automated checks** and no browser console errors:
+The order flow was verified in a real Chromium session with **79 automated checks**, and the inventory flow with **59 automated checks**; both runs had no browser console errors.
+
+### Orders
 
 1. The seeded orders appear newest-first with correct statistics.
 2. Search by customer and by product works; the status filter and no-match state work.
@@ -208,3 +248,23 @@ The three-page flow was verified in a real Chromium session with **79 automated 
 14. Unknown or missing order IDs show the not-found state.
 15. Orders, stock, statistics, and activities persist across reloads.
 16. Desktop, tablet, and mobile layouts have no page-level overflow; the Orders table and Details table stay inside their containers.
+
+### Inventory
+
+1. Six seeded products appear with name, SKU, category, current stock, threshold, status, and actions.
+2. Statistics match the data: 6 total, 4 in stock, 1 low stock, 1 out of stock.
+3. Low stock (`0 < stock <= threshold`) and out of stock (`stock === 0`) are identified correctly.
+4. Search works by product name and by SKU; the status filters show only matching products.
+5. An unknown search shows the empty state, and **Clear filters** restores the table.
+6. Row **Add** / **Remove** buttons preselect the product and adjustment type.
+7. Increasing stock updates the product, the statistics, the dropdown label, and the history.
+8. Zero, negative, and decimal quantities are rejected without changing stock.
+9. A decrease greater than available stock is rejected and stock stays unchanged.
+10. An empty reason is rejected; cancelling the confirmation changes nothing.
+11. Decreasing stock records the correct previous and new stock and keeps the newest entry first.
+12. Saving a threshold changes the product status and recalculates the statistics; a negative threshold is rejected.
+13. Stock, thresholds, statistics, and history survive a page reload.
+14. Creating an order reduces the shared product stock shown by Inventory.
+15. Cancelling that order restores stock; cancelling twice does not restore it again.
+16. Inventory writes Stock increased, Stock decreased, and Low-stock threshold updated activities.
+17. Desktop, tablet, and mobile layouts have no page-level overflow; the inventory and history tables scroll inside their containers.

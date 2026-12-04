@@ -291,4 +291,72 @@ Automated Chromium/CDP verification with **79 checks passing** and no browser co
 - [ ] The pages remain usable on desktop, tablet, and mobile.
 - [ ] Approval given to proceed to the next development stage.
 
+## Stage 7 — Inventory Management module
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Making the Inventory page functional: statistics, stock table, increase/decrease adjustments, low-stock thresholds, history, and Order/Activity integration.
+
+### What the AI produced
+
+- `pages/inventory.html`: four calculated statistics, search, status filter, stock table with inline threshold editing, adjustment form, empty state, and history table.
+- `js/inventory.js`: inventory dashboard, shared-stock reading, status rules, validation, confirmation, adjustment history, and activity recording.
+- `css/inventory.css`: inventory table, threshold editor, stock badges, adjustment form, history table, and responsive rules.
+- `js/storage.js`: added the `stockflow:adjustments` key, sample adjustments, adjustment read/write functions, and a one-time migration from `reorderLevel` to `lowStockThreshold`.
+- `js/activity-log.js`: added Stock increased, Stock decreased, and Low-stock threshold updated labels.
+- `css/style.css`: moved the generic `cell-primary`, `cell-secondary`, and `section-hint` styles so Orders, Create Order, and Inventory share them.
+- Updated `README.md` and this usage log.
+
+### How it works
+
+- Stock status is calculated, never stored twice: out when stock is 0, low when stock is above 0 and at or below `lowStockThreshold`, otherwise in stock.
+- Adjustments validate product, whole positive quantity, reason, and available stock before writing anything.
+- A confirmation dialog appears before every stock change.
+- Each successful adjustment updates the product, adds a history entry, and writes an Activity Log entry.
+- Orders and Inventory both use `stockflow:products`, so creating an order reduces the same stock and cancelling it restores that stock only once.
+
+### Testing performed
+
+Automated Chromium/CDP verification with **59 checks passing** and no browser console errors:
+
+- Seeded statistics (6 total, 4 in, 1 low, 1 out) and correct status labels.
+- Search by name and SKU, all four filters, empty state, and Clear filters.
+- Row actions preselecting the product and type.
+- Successful increase with updated stock, dropdown label, statistics, and history.
+- Rejection of zero, negative, decimal, over-stock, and reason-less adjustments with no stock change.
+- Cancelling the confirmation changing nothing.
+- Successful decrease with correct previous and new stock.
+- Threshold save, status change, statistics recalculation, and negative threshold rejection.
+- Reload persistence of stock, threshold, statistics, and history.
+- Order creation reducing the shared stock; order cancellation restoring it; second cancellation restoring nothing.
+- Activity Log entries for stock increases, decreases, and threshold updates.
+- Desktop, tablet, and mobile layouts with no page-level overflow.
+
+A regression run of the order flow also passed **79/79 checks**.
+
+### What the AI did not do
+
+- No framework, package, or build tool was added.
+- Product CRUD and dashboard data were not implemented or changed.
+- No separate product database was created; the existing `stockflow:products` records are reused.
+- No existing files were deleted.
+
+### Human review checklist
+
+- [ ] Inventory statistics match the product stock.
+- [ ] Search by name and SKU, and all four filters work.
+- [ ] Increasing stock updates the table, history, and dropdown.
+- [ ] Decreasing stock updates the table and history.
+- [ ] Zero, negative, decimal, and over-stock quantities are rejected.
+- [ ] Saving a threshold changes Low stock / In stock correctly.
+- [ ] Invalid thresholds are rejected.
+- [ ] Every adjustment appears newest-first with previous and new stock.
+- [ ] Reloading keeps stock, thresholds, and history.
+- [ ] Creating an order reduces the same stock shown on Inventory.
+- [ ] Cancelling an order restores stock only once.
+- [ ] Activity Log records stock increases, decreases, and threshold updates.
+- [ ] The page is usable on desktop, tablet, and mobile.
+- [ ] Approval given to proceed to the next development stage.
+
 > Update this file at the end of each stage with the prompts used, changes made, and review notes.

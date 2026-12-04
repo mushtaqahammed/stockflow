@@ -20,12 +20,6 @@
   top: 30px;
 }
 
-.section-hint {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
 /* Form fields ------------------------------------------------------------ */
 
 .customer-grid {

@@ -33,24 +33,6 @@
   width: 14%;
 }
 
-.cell-primary {
-  display: block;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.cell-secondary {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
 .customer-cell {
   display: flex;
   align-items: center;

@@ -3,8 +3,8 @@
  * Responsibility: persistence layer for StockFlow.
  *
  * All application data is stored in browser LocalStorage under a single
- * "stockflow:" namespace. Products, orders, and activity entries each have
- * their own key so modules never overwrite unrelated data.
+ * "stockflow:" namespace. Products, orders, activities, and stock adjustments
+ * each have their own key so modules never overwrite unrelated data.
  */
 
 const PREFIX = 'stockflow:';
@@ -13,6 +13,7 @@ export const STORAGE_KEYS = Object.freeze({
   products: `${PREFIX}products`,
   orders: `${PREFIX}orders`,
   activities: `${PREFIX}activities`,
+  adjustments: `${PREFIX}adjustments`,
 });
 
 /**
@@ -30,7 +31,7 @@ const DEFAULT_PRODUCTS = Object.freeze([
     category: 'Electronics',
     price: 25,
     stock: 24,
-    reorderLevel: 5,
+    lowStockThreshold: 5,
   },
   {
     id: 'PROD-002',
@@ -39,7 +40,7 @@ const DEFAULT_PRODUCTS = Object.freeze([
     category: 'Electronics',
     price: 90,
     stock: 12,
-    reorderLevel: 4,
+    lowStockThreshold: 4,
   },
   {
     id: 'PROD-003',
@@ -48,7 +49,7 @@ const DEFAULT_PRODUCTS = Object.freeze([
     category: 'Accessories',
     price: 40,
     stock: 3,
-    reorderLevel: 5,
+    lowStockThreshold: 5,
   },
   {
     id: 'PROD-004',
@@ -57,7 +58,7 @@ const DEFAULT_PRODUCTS = Object.freeze([
     category: 'Electronics',
     price: 280,
     stock: 8,
-    reorderLevel: 3,
+    lowStockThreshold: 3,
   },
   {
     id: 'PROD-005',
@@ -66,7 +67,7 @@ const DEFAULT_PRODUCTS = Object.freeze([
     category: 'Audio',
     price: 150,
     stock: 0,
-    reorderLevel: 4,
+    lowStockThreshold: 4,
   },
   {
     id: 'PROD-006',
@@ -75,7 +76,7 @@ const DEFAULT_PRODUCTS = Object.freeze([
     category: 'Accessories',
     price: 35,
     stock: 15,
-    reorderLevel: 5,
+    lowStockThreshold: 5,
   },
 ]);
 
@@ -159,6 +160,68 @@ function buildSampleOrders() {
   ];
 }
 
+/**
+ * Older versions of the catalog used "reorderLevel". Inventory now uses one
+ * field, "lowStockThreshold", so the old value is carried over once.
+ */
+function normalizeProducts(products) {
+  let changed = false;
+
+  const normalized = products.map((product) => {
+    const hasThreshold = Number.isFinite(Number(product.lowStockThreshold));
+
+    if (hasThreshold && product.reorderLevel === undefined) {
+      return product;
+    }
+
+    changed = true;
+    const oldLevel = Number(product.reorderLevel);
+    const threshold = hasThreshold
+      ? Number(product.lowStockThreshold)
+      : Number.isFinite(oldLevel)
+        ? oldLevel
+        : 5;
+
+    const { reorderLevel, ...rest } = product;
+    return { ...rest, lowStockThreshold: threshold };
+  });
+
+  return { products: normalized, changed };
+}
+
+/**
+ * Sample stock history shown only on a fresh install. The newest adjustment
+ * stays at the top, matching the order used by the Inventory page.
+ */
+function buildSampleAdjustments() {
+  return [
+    {
+      id: 'ADJ-002',
+      productId: 'PROD-001',
+      productName: 'Wireless Mouse',
+      sku: 'ELEC-001',
+      type: 'increase',
+      quantity: 5,
+      previousStock: 19,
+      newStock: 24,
+      reason: 'New Purchase',
+      createdAt: daysAgo(3),
+    },
+    {
+      id: 'ADJ-001',
+      productId: 'PROD-003',
+      productName: 'USB-C Hub',
+      sku: 'ELEC-003',
+      type: 'decrease',
+      quantity: 2,
+      previousStock: 5,
+      newStock: 3,
+      reason: 'Damaged',
+      createdAt: daysAgo(6),
+    },
+  ];
+}
+
 function readJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -203,8 +266,17 @@ export const storage = {
    * never replaced, so orders and stock survive page reloads.
    */
   init() {
-    if (localStorage.getItem(STORAGE_KEYS.products) === null) {
+    const productsAreNew = localStorage.getItem(STORAGE_KEYS.products) === null;
+
+    if (productsAreNew) {
       writeJson(STORAGE_KEYS.products, DEFAULT_PRODUCTS);
+    } else {
+      const storedProducts = readArray(STORAGE_KEYS.products);
+      const { products, changed } = normalizeProducts(storedProducts);
+
+      if (changed) {
+        writeJson(STORAGE_KEYS.products, products);
+      }
     }
 
     if (localStorage.getItem(STORAGE_KEYS.orders) === null) {
@@ -213,6 +285,10 @@ export const storage = {
 
     if (localStorage.getItem(STORAGE_KEYS.activities) === null) {
       writeJson(STORAGE_KEYS.activities, []);
+    }
+
+    if (localStorage.getItem(STORAGE_KEYS.adjustments) === null) {
+      writeJson(STORAGE_KEYS.adjustments, productsAreNew ? buildSampleAdjustments() : []);
     }
   },
 
@@ -238,5 +314,13 @@ export const storage = {
 
   saveActivities(activities) {
     writeJson(STORAGE_KEYS.activities, activities);
+  },
+
+  getAdjustments() {
+    return readArray(STORAGE_KEYS.adjustments);
+  },
+
+  saveAdjustments(adjustments) {
+    writeJson(STORAGE_KEYS.adjustments, adjustments);
   },
 };

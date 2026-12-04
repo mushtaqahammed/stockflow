@@ -1,32 +1,261 @@
 /* ==========================================================================
    Inventory page styles
-   Shared toolbar and table styles live in style.css.
+   Shared cards, stats, tables, buttons, badges, and messages live in style.css.
    ========================================================================== */
 
+/* Inventory table --------------------------------------------------------- */
+
 .inventory-table {
-  min-width: 760px;
+  min-width: 940px;
 }
 
 .inventory-table th:nth-child(1) {
-  width: 26%;
+  width: 19%;
 }
 
 .inventory-table th:nth-child(2) {
-  width: 16%;
+  width: 11%;
 }
 
 .inventory-table th:nth-child(3) {
-  width: 13%;
+  width: 12%;
 }
 
 .inventory-table th:nth-child(4) {
-  width: 17%;
+  width: 11%;
 }
 
 .inventory-table th:nth-child(5) {
-  width: 14%;
+  width: 17%;
 }
 
 .inventory-table th:nth-child(6) {
-  width: 14%;
+  width: 11%;
+}
+
+.inventory-table th:nth-child(7) {
+  width: 19%;
+}
+
+.sku-cell {
+  color: var(--muted);
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.stock-count {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.threshold-editor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.threshold-input {
+  width: 64px;
+  padding: 7px 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  background-color: var(--surface);
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+}
+
+.threshold-input:focus {
+  border-color: var(--purple-500);
+  outline: 2px solid var(--purple-100);
+}
+
+.btn-small {
+  padding: 7px 10px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+#inventory-empty {
+  margin-bottom: 22px;
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Stock status badges ----------------------------------------------------- */
+
+.stock-status--in {
+  color: #18794e;
+  background-color: #e7f8ef;
+}
+
+.stock-status--low {
+  color: #9a6700;
+  background-color: #fff4d6;
+}
+
+.stock-status--out {
+  color: #b42346;
+  background-color: #ffe8ee;
+}
+
+/* Adjustment form --------------------------------------------------------- */
+
+.adjust-card,
+.history-card {
+  margin-top: 22px;
+}
+
+.adjust-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adjust-form .form-field:first-child,
+.adjust-form .form-field:nth-child(4),
+.adjust-form .stock-preview,
+.adjust-form .form-message,
+.adjust-submit {
+  grid-column: 1 / -1;
+}
+
+.stock-preview {
+  margin: 0;
+  padding: 10px 12px;
+  color: #4a3aa8;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: var(--purple-50);
+  border: 1px solid var(--purple-100);
+  border-radius: var(--radius-sm);
+}
+
+.stock-preview--invalid {
+  color: #b42346;
+  background-color: #ffe8ee;
+  border-color: #ffc9d6;
+}
+
+.adjust-submit {
+  justify-self: start;
+}
+
+.adjust-form .form-message {
+  margin-top: 0;
+}
+
+/* Stock history ----------------------------------------------------------- */
+
+.history-table-wrap {
+  padding: 0;
+}
+
+.history-table {
+  min-width: 900px;
+}
+
+.history-table th:nth-child(1) {
+  width: 15%;
+}
+
+.history-table th:nth-child(2) {
+  width: 16%;
+}
+
+.history-table th:nth-child(3) {
+  width: 10%;
+}
+
+.history-table th:nth-child(4) {
+  width: 9%;
+}
+
+.history-table th:nth-child(5) {
+  width: 8%;
+}
+
+.history-table th:nth-child(6) {
+  width: 8%;
+}
+
+.history-table th:nth-child(7) {
+  width: 8%;
+}
+
+.history-table th:nth-child(8) {
+  width: 26%;
+}
+
+.history-date {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.adjustment-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 999px;
+}
+
+.adjustment-type--increase {
+  color: #18794e;
+  background-color: #e7f8ef;
+}
+
+.adjustment-type--decrease {
+  color: #b42346;
+  background-color: #ffe8ee;
+}
+
+.history-quantity {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-quantity--increase {
+  color: #18794e;
+}
+
+.history-quantity--decrease {
+  color: #b42346;
+}
+
+.history-new-stock {
+  font-weight: 700;
+}
+
+/* Responsive -------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .adjust-form {
+    grid-template-columns: 1fr;
+  }
+
+  .adjust-form .form-field:first-child,
+  .adjust-form .form-field:nth-child(4),
+  .adjust-form .stock-preview,
+  .adjust-form .form-message,
+  .adjust-submit {
+    grid-column: auto;
+  }
+
+  .adjust-submit {
+    width: 100%;
+  }
 }

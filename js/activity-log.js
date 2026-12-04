@@ -15,6 +15,9 @@ const TYPE_LABELS = {
   'order-status': 'Order status updated',
   'order-cancelled': 'Order cancelled',
   'stock-restored': 'Stock restored',
+  'stock-increased': 'Stock increased',
+  'stock-decreased': 'Stock decreased',
+  'threshold-updated': 'Low-stock threshold updated',
   general: 'Activity',
 };
 

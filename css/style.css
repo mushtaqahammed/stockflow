@@ -330,6 +330,12 @@ button {
   font-size: 16px;
 }
 
+.section-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .card-header a {
   font-size: 13px;
   font-weight: 600;
@@ -493,6 +499,24 @@ tbody tr:last-child td {
 
 tbody tr:hover {
   background-color: #faf9ff;
+}
+
+.cell-primary {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.cell-secondary {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 /* Entry redirect page ---------------------------------------------------- */
