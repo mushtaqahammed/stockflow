@@ -1,7 +1,9 @@
 /**
  * ui.js
- * Small DOM helpers shared by the Products, Inventory, and Dashboard pages.
- * Keeping them here avoids the same table and message code in several files.
+ * Small DOM helpers shared by the application pages.
+ *
+ * This file keeps duplicated table, message, notification, and confirmation
+ * code in one place so every page gives the user the same feedback.
  */
 
 import { getStockStatus, STOCK_STATUS_LABELS } from './storage.js';

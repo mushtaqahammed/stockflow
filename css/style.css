@@ -581,56 +581,324 @@ tbody tr:hover {
   color: var(--muted);
 }
 
-/* Responsive ------------------------------------------------------------- */
+/* Notifications ---------------------------------------------------------- */
 
-@media (max-width: 900px) {
-  .sidebar {
-    flex-basis: 200px;
-    width: 200px;
-  }
+.toast-region {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
 
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  pointer-events: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--purple-500);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgb(30 20 70 / 0.16);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
 
-  .main-content {
-    padding: 24px;
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--success {
+  border-left-color: #18794e;
+}
+
+.toast--error {
+  border-left-color: #b42346;
+}
+
+.toast--info {
+  border-left-color: #3155a6;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  background-color: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  color: var(--ink);
+  background-color: var(--purple-50);
+}
+
+/* Confirmation dialog ---------------------------------------------------- */
+
+.confirm-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: 100%;
+  padding: 0;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgb(20 15 40 / 0.28);
+}
+
+.confirm-dialog::backdrop {
+  background-color: rgb(24 20 40 / 0.45);
+}
+
+.confirm-form {
+  display: grid;
+  gap: 10px;
+  padding: 24px;
+}
+
+.confirm-title {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.confirm-message {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Loading and disabled buttons ------------------------------------------- */
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.btn[aria-busy="true"]::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 700ms linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@media (max-width: 600px) {
+/* Collapsible navigation toggle ------------------------------------------ */
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.nav-toggle:hover {
+  color: var(--purple-500);
+  background-color: var(--purple-50);
+  border-color: var(--purple-100);
+}
+
+.nav-toggle-icon,
+.nav-toggle-icon::before,
+.nav-toggle-icon::after {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: currentColor;
+  border-radius: 2px;
+}
+
+.nav-toggle-icon {
+  position: relative;
+}
+
+.nav-toggle-icon::before,
+.nav-toggle-icon::after {
+  position: absolute;
+  left: 0;
+  content: "";
+}
+
+.nav-toggle-icon::before {
+  top: -6px;
+}
+
+.nav-toggle-icon::after {
+  top: 6px;
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
   .app {
     flex-direction: column;
   }
 
   .sidebar {
     position: static;
-    flex-basis: auto;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     width: 100%;
     height: auto;
-    padding: 15px;
+    padding: 14px 18px;
+    overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
 
-  .brand {
-    margin-bottom: 15px;
-    font-size: 20px;
+  .sidebar .brand {
+    margin-bottom: 12px;
+  }
+
+  .sidebar.nav-ready .brand {
+    margin-bottom: 0;
+  }
+
+  .sidebar.nav-ready .nav-toggle {
+    display: inline-flex;
   }
 
   .sidebar nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-bottom: 2px;
+    width: 100%;
+    margin-top: 12px;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sidebar.nav-ready nav {
+    display: none;
+  }
+
+  .sidebar.nav-ready.nav-open nav {
+    display: flex;
   }
 
   .sidebar nav a {
-    padding: 9px 12px;
-    font-size: 13px;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
 
+  .main-content {
+    width: 100%;
+    padding: 24px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .header {
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .form-field input,
+  .form-field select,
+  .toolbar input,
+  .toolbar select,
+  .threshold-input {
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-small {
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions .btn {
+    width: 100%;
+  }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .toast-region {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: auto;
+  }
+
+  .confirm-actions {
+    flex-direction: column;
+  }
+
+  .confirm-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
   .main-content {
     padding: 18px 15px 24px;
   }
@@ -646,25 +914,8 @@ tbody tr:hover {
     font-size: 21px;
   }
 
-  .header-actions .btn {
-    width: 100%;
-  }
-
-  .stats {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
   .stat-card {
     padding: 18px;
-  }
-
-  .toolbar {
-    flex-direction: column;
-  }
-
-  .toolbar select {
-    width: 100%;
   }
 
   .table-container {
@@ -684,10 +935,19 @@ tbody tr:hover {
   }
 }
 
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
+
