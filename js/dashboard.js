@@ -9,6 +9,7 @@
 
 import { storage, getStockStatus } from './storage.js';
 import { ORDER_STATUS, getStatusClass } from './orders.js';
+import { createTextCell, unitLabel } from './ui.js';
 
 const RECENT_ORDER_LIMIT = 5;
 const TOP_PRODUCT_LIMIT = 5;
@@ -182,17 +183,6 @@ function renderStats(products, orders, lowStockProducts) {
   });
 }
 
-function createTextCell(text, className = '') {
-  const cell = document.createElement('td');
-  cell.textContent = text;
-
-  if (className) {
-    cell.className = className;
-  }
-
-  return cell;
-}
-
 function createRecentOrderRow(order) {
   const row = document.createElement('tr');
 
@@ -268,7 +258,7 @@ function createTopProductRow(product) {
 
   const skuCell = createTextCell(product.sku, 'dashboard-sku');
   const quantityCell = createTextCell(
-    `${product.quantity} ${pluralize(product.quantity, 'unit')}`,
+    `${product.quantity} ${unitLabel(product.quantity)}`,
     'dashboard-value',
   );
   const revenueCell = createTextCell(formatBdt(product.revenue), 'dashboard-value');

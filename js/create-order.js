@@ -8,9 +8,7 @@
  */
 
 import { storage } from './storage.js';
-import { createOrder as saveOrder, formatCurrency, escapeHtml } from './orders.js';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { createOrder as saveOrder, EMAIL_PATTERN, formatCurrency, escapeHtml } from './orders.js';
 
 const state = {
   selectedProducts: [],

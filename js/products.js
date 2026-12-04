@@ -9,8 +9,17 @@
  * order cannot be deleted.
  */
 
-import { storage, createId, getStockStatus, STOCK_STATUS_LABELS } from './storage.js';
+import { storage, createId } from './storage.js';
 import { recordActivity } from './activity-log.js';
+import {
+  createProductCell,
+  createStatusCell,
+  createTextCell,
+  hideMessage,
+  renderProductStats,
+  setMessage,
+  unitLabel,
+} from './ui.js';
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -64,10 +73,6 @@ function formatPrice(value) {
   return currencyFormatter.format(Number.isFinite(price) ? price : 0);
 }
 
-function unitLabel(quantity) {
-  return quantity === 1 ? 'unit' : 'units';
-}
-
 function findProduct(productId) {
   return productList.find((product) => product.id === productId);
 }
@@ -78,34 +83,8 @@ function getCategories() {
   );
 }
 
-function setMessage(element, text, variant, baseClass) {
-  element.textContent = text;
-  element.className = `${baseClass} ${baseClass}--${variant}`;
-  element.hidden = false;
-}
-
-function hideMessage(element) {
-  element.textContent = '';
-  element.hidden = true;
-}
-
 function showPageMessage(text, variant) {
   setMessage(pageMessage, text, variant, 'page-message');
-}
-
-/* Statistics -------------------------------------------------------------- */
-
-function renderStats() {
-  const counts = { total: productList.length, in: 0, low: 0, out: 0 };
-
-  productList.forEach((product) => {
-    counts[getStockStatus(product)] += 1;
-  });
-
-  document.querySelector('[data-stat="total"]').textContent = String(counts.total);
-  document.querySelector('[data-stat="in-stock"]').textContent = String(counts.in);
-  document.querySelector('[data-stat="low-stock"]').textContent = String(counts.low);
-  document.querySelector('[data-stat="out-stock"]').textContent = String(counts.out);
 }
 
 /* Category filter --------------------------------------------------------- */
@@ -179,42 +158,6 @@ function getVisibleProducts() {
   return sorted;
 }
 
-function createTextCell(text, className = '') {
-  const cell = document.createElement('td');
-  cell.textContent = text;
-  if (className) {
-    cell.className = className;
-  }
-  return cell;
-}
-
-function createProductCell(product) {
-  const cell = document.createElement('td');
-
-  const name = document.createElement('span');
-  name.className = 'cell-primary';
-  name.textContent = product.name;
-
-  const id = document.createElement('span');
-  id.className = 'cell-secondary';
-  id.textContent = product.id;
-
-  cell.append(name, id);
-  return cell;
-}
-
-function createStatusCell(product) {
-  const status = getStockStatus(product);
-  const cell = document.createElement('td');
-  const badge = document.createElement('span');
-
-  badge.className = `status-badge stock-status--${status}`;
-  badge.textContent = STOCK_STATUS_LABELS[status];
-
-  cell.append(badge);
-  return cell;
-}
-
 function createActionsCell(product) {
   const cell = document.createElement('td');
   const actions = document.createElement('div');
@@ -276,7 +219,7 @@ function renderTable() {
 }
 
 function renderAll() {
-  renderStats();
+  renderProductStats(productList);
   renderCategoryOptions();
   renderTable();
 }

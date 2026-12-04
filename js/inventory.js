@@ -6,8 +6,17 @@
  * here is immediately visible to the Orders module (and the other way around).
  */
 
-import { storage, createId, getStockStatus, STOCK_STATUS_LABELS as STATUS_LABELS } from './storage.js';
+import { storage, createId, getStockStatus } from './storage.js';
 import { recordActivity } from './activity-log.js';
+import {
+  createProductCell,
+  createStatusCell,
+  createTextCell,
+  hideMessage,
+  renderProductStats,
+  setMessage,
+  unitLabel,
+} from './ui.js';
 
 const TYPE_LABELS = {
   increase: 'Increase',
@@ -53,10 +62,6 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? 'Unknown time' : dateFormatter.format(date);
 }
 
-function unitLabel(quantity) {
-  return quantity === 1 ? 'unit' : 'units';
-}
-
 function getVisibleProducts() {
   const query = searchInput.value.trim().toLowerCase();
   const filter = filterSelect.value;
@@ -71,71 +76,7 @@ function getVisibleProducts() {
   });
 }
 
-/* Messages ---------------------------------------------------------------- */
-
-function setMessage(element, text, variant, baseClass) {
-  element.textContent = text;
-  element.className = `${baseClass} ${baseClass}--${variant}`;
-  element.hidden = false;
-}
-
-function hideMessage(element) {
-  element.textContent = '';
-  element.hidden = true;
-}
-
-/* Statistics -------------------------------------------------------------- */
-
-function renderStats() {
-  const counts = { total: products.length, in: 0, low: 0, out: 0 };
-
-  products.forEach((product) => {
-    counts[getStockStatus(product)] += 1;
-  });
-
-  document.querySelector('[data-stat="total"]').textContent = String(counts.total);
-  document.querySelector('[data-stat="in-stock"]').textContent = String(counts.in);
-  document.querySelector('[data-stat="low-stock"]').textContent = String(counts.low);
-  document.querySelector('[data-stat="out-stock"]').textContent = String(counts.out);
-}
-
 /* Product table ----------------------------------------------------------- */
-
-function createTextCell(text, className = '') {
-  const cell = document.createElement('td');
-  cell.textContent = text;
-  if (className) {
-    cell.className = className;
-  }
-  return cell;
-}
-
-function createProductCell(product) {
-  const cell = document.createElement('td');
-
-  const name = document.createElement('span');
-  name.className = 'cell-primary';
-  name.textContent = product.name;
-
-  const id = document.createElement('span');
-  id.className = 'cell-secondary';
-  id.textContent = product.id;
-
-  cell.append(name, id);
-  return cell;
-}
-
-function createStatusCell(product) {
-  const status = getStockStatus(product);
-  const cell = document.createElement('td');
-  const badge = document.createElement('span');
-
-  badge.className = `status-badge stock-status--${status}`;
-  badge.textContent = STATUS_LABELS[status];
-
-  cell.append(badge);
-  return cell;
-}
 
 function createThresholdCell(product) {
   const cell = document.createElement('td');
@@ -351,7 +292,7 @@ function handleAdjustSubmit(event) {
   quantityInput.value = '1';
   reasonInput.value = '';
 
-  renderStats();
+  renderProductStats(products);
   renderProductOptions();
   renderTable();
   renderHistory();
@@ -417,7 +358,7 @@ function saveThreshold(productId) {
     'page-message',
   );
 
-  renderStats();
+  renderProductStats(products);
   renderTable();
   updatePreview();
 }
@@ -548,7 +489,7 @@ export const inventory = {
     }
 
     bindEvents();
-    renderStats();
+    renderProductStats(products);
     renderProductOptions();
     renderTable();
     renderHistory();

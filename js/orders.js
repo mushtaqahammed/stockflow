@@ -38,7 +38,7 @@ const STATUS_CLASS = Object.freeze({
   [ORDER_STATUS.CANCELLED]: 'cancelled',
 });
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -81,7 +81,7 @@ export function getStatusClass(status) {
 
 /* Order data -------------------------------------------------------------- */
 
-export function getOrders() {
+function getOrders() {
   return storage.getOrders();
 }
 

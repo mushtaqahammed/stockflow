@@ -9,7 +9,7 @@
 
 const PREFIX = 'stockflow:';
 
-export const STORAGE_KEYS = Object.freeze({
+const STORAGE_KEYS = Object.freeze({
   products: `${PREFIX}products`,
   orders: `${PREFIX}orders`,
   activities: `${PREFIX}activities`,

@@ -34,8 +34,6 @@ function bootstrap() {
   if (pageModule) {
     pageModule.init();
   }
-
-  console.info(`[StockFlow] ${page ?? 'application'} page ready.`);
 }
 
 if (document.readyState === 'loading') {

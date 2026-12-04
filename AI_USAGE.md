@@ -35,7 +35,7 @@ This file documents where and how AI assistance was used during the project, so 
 - A full responsive dashboard shell in `index.html`: sidebar navigation, search bar, notifications, profile area, order summary, filters, table, and pagination.
 - A rewritten `css/style.css` with design tokens, the purple theme, SVG background ribbons, table styling, hover/focus states, and tablet/mobile layouts.
 - `js/orders.js` with demo order data, table rendering, period summary switching, order search, and status filtering.
-- Seven local demo avatar images in `assets/images` (downloaded from randomuser.me for mockup use).
+- Seven local demo avatar images in `assets/images` (downloaded from randomuser.me for mockup use; removed as unused in the Stage 10 cleanup).
 - Updated `README.md` and this usage log.
 
 ### Intentional adaptations
@@ -496,5 +496,48 @@ Regression runs also passed: **Products 57/57**, **Inventory 59/59**, and **Orde
 - [ ] The dashboard has no console errors.
 - [ ] Desktop, tablet, and mobile layouts are usable.
 - [ ] Approval given to proceed to the next development stage.
+
+## Stage 10 — Code audit and cleanup
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Reviewing the whole project and removing unused files and duplicated code without changing any business rule or LocalStorage key.
+
+### What the AI changed
+
+- Deleted seven unreferenced demo avatar images (`customer-1.jpg` … `customer-6.jpg`, `profile.jpg`) and the now-unneeded `assets/images/.gitkeep`. `favicon.svg` remains and is still referenced by every page.
+- Added `js/ui.js` for DOM helpers that were copied across pages: table cells, product cells, stock status badges, unit labels, form messages, and the four product statistics.
+- Updated `js/products.js`, `js/inventory.js`, and `js/dashboard.js` to import those helpers instead of keeping their own copies.
+- Moved the shared email validation pattern into `js/orders.js` and imported it in `js/create-order.js`.
+- Removed the unused `export` from `STORAGE_KEYS` and `getOrders`; both are still used inside their own modules.
+- Removed the page-ready `console.info` from `js/app.js`. The `console.warn` for an unreadable LocalStorage value remains because it reports a real failure.
+
+### What the AI deliberately kept
+
+- All LocalStorage keys and seed data are unchanged: `stockflow:products`, `stockflow:orders`, `stockflow:activities`, and `stockflow:adjustments`.
+- Product, inventory, order, and activity business rules are unchanged.
+- The `docs/` folder and all documentation files are preserved.
+- The existing USD formatting on Products/Orders and the BDT formatting on the Dashboard are unchanged; aligning them is a separate product decision.
+- No CSS selectors were removed because every rule is still used, including classes built in JavaScript templates.
+
+### Testing performed
+
+- Products regression: **57/57**.
+- Inventory regression: **59/59**.
+- Orders regression: **79/79**.
+- Dashboard regression: **37/37**.
+- Navigation and asset smoke test: **22/22** (index redirect, every page heading, module/style loading, seeded Order Details, LocalStorage persistence, mobile layout).
+- Structure validation: **55/55**.
+- No browser console errors and no failed network requests in any run.
+
+### Human review checklist
+
+- [ ] Product CRUD, search, category filtering, and sorting still work.
+- [ ] Inventory stock changes, threshold editing, and history still work.
+- [ ] Order creation, status changes, cancellation, and stock restoration still work.
+- [ ] Dashboard statistics, recent orders, top sellers, and low stock are still accurate.
+- [ ] Activity entries are still recorded and preserved.
+- [ ] No data was reset or lost.
 
 > Update this file at the end of each stage with the prompts used, changes made, and review notes.

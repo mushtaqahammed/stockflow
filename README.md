@@ -43,9 +43,10 @@ stockflow/
 │   ├── create-order.js         # Create Order page behavior
 │   ├── order-details.js        # Order Details page behavior
 │   ├── activity-log.js         # Activity recording and timeline rendering
-│   └── storage.js              # LocalStorage keys, helpers, seed products, orders, and adjustments
+│   ├── storage.js              # LocalStorage keys, helpers, seed products, orders, and adjustments
+│   └── ui.js                   # Shared table cells, stock badges, messages, and product statistics
 ├── assets/
-│   └── images/                 # Favicon and local images
+│   └── images/                 # Favicon
 ├── docs/                       # Project documentation and notes
 ├── README.md
 ├── AI_USAGE.md
@@ -258,6 +259,7 @@ Shared components live in `style.css`; page-specific files only contain rules fo
 | `js/order-details.js` | Reads `?id=`, renders one order, and runs the status-based actions |
 | `js/activity-log.js` | `recordActivity()` shared helper and Activity Log page timeline |
 | `js/storage.js` | LocalStorage read/write API, keys, unique ID helper, seed products, sample orders, and sample adjustments |
+| `js/ui.js` | Shared table cells, stock badges, message helpers, unit labels, and product statistics used by more than one page |
 
 Each page declares its module through `<body data-page="...">`, so `app.js` initializes only the relevant page module. All JavaScript files use ES modules.
 
