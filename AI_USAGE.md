@@ -431,4 +431,70 @@ Automated Chromium/CDP verification with **57 checks passing** and no browser co
 - [ ] The page is usable on desktop, tablet, and mobile.
 - [ ] Approval given to proceed to the next development stage.
 
+## Stage 9 — Dashboard module
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Replacing the dashboard placeholders with dynamic statistics, recent orders, top-selling products, and low-stock alerts calculated from the shared LocalStorage records.
+
+### What the AI produced
+
+- `pages/dashboard.html`: four dynamic stat cards, current date, recent orders table, low-stock list, top-selling table, and quick actions.
+- `js/dashboard.js`: calculation helpers, BDT formatting, recent-order limit, product aggregation, empty-state handling, and DOM rendering.
+- `css/dashboard.css`: dashboard grid, compact tables, stat notes, low-stock list, responsive date folding, and quick-action styling.
+- Updated `README.md` and this usage log.
+
+### How the calculations work
+
+- **Total products** — length of `storage.getProducts()`.
+- **Total orders** — length of `storage.getOrders()`, including every status.
+- **Total revenue** — sum of `totalAmount` for Completed orders only; every other status is excluded before summing.
+- **Low-stock products** — the shared `getStockStatus()` helper returns `low` only for `0 < stock <= lowStockThreshold`.
+- **Recent orders** — a copied array sorted by `createdAt` descending, sliced to five entries.
+- **Top-selling products** — non-cancelled orders are read once; item quantities and stored subtotals are aggregated by `productId`, sorted by quantity then revenue, and sliced to five.
+- Invalid numbers are converted with a safe-number helper so they cannot produce `NaN`.
+- The dashboard only reads the existing `stockflow:products` and `stockflow:orders` keys; it creates no records and no new storage key.
+
+### Testing performed
+
+Automated Chromium/CDP verification with **37 checks passing** and no browser console errors:
+
+- Current date and seeded statistics (6 products, 4 orders, ৳50.00 revenue, 1 low-stock item).
+- Completed-only revenue, excluding cancelled, pending, and processing orders.
+- Low-stock threshold rule with the out-of-stock product excluded.
+- Newest-first recent orders, correct status badges, and the latest-five limit after adding two newer orders.
+- View details navigation to the matching order.
+- Top sellers aggregated across multiple non-cancelled orders and sorted by quantity then revenue.
+- Cancelled orders excluded from both quantity and top-seller revenue.
+- Product Management integration: a new product changes the product total and low-stock count.
+- Order Management integration: creating, cancelling, and completing orders update totals, recent rows, top sellers, and revenue.
+- Empty products and orders show zero statistics and the three empty states.
+- Restoring LocalStorage rebuilds the dashboard correctly.
+- Desktop, tablet, and mobile layouts with no page-level overflow and tables scrolling inside their cards.
+
+Regression runs also passed: **Products 57/57**, **Inventory 59/59**, and **Orders 79/79**.
+
+### What the AI did not do
+
+- No framework, package, or build tool was added.
+- No dashboard copy of product or order data was created.
+- Existing order, inventory, and product business rules were not changed.
+- No unrelated modules were modified.
+- Dashboard amounts use BDT as requested; the older order/product screens keep their existing USD formatter, so cross-page currency alignment remains a follow-up decision.
+
+### Human review checklist
+
+- [ ] Total products and total orders match the Products and Orders pages.
+- [ ] Revenue includes Completed orders only and uses ৳ formatting.
+- [ ] Low-stock count excludes out-of-stock products.
+- [ ] Recent orders show the five newest with working View details links.
+- [ ] Top sellers aggregate by product and exclude cancelled orders.
+- [ ] Adding or editing a product changes the dashboard after navigation.
+- [ ] Creating, cancelling, and completing orders change the dashboard correctly.
+- [ ] Empty data shows statistics of zero and the three empty states.
+- [ ] The dashboard has no console errors.
+- [ ] Desktop, tablet, and mobile layouts are usable.
+- [ ] Approval given to proceed to the next development stage.
+
 > Update this file at the end of each stage with the prompts used, changes made, and review notes.

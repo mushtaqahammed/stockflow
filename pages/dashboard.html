@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="StockFlow dashboard overview">
+  <meta name="description" content="Live overview of StockFlow products, stock, and orders">
   <title>Dashboard | StockFlow</title>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
@@ -26,45 +26,115 @@
       <header class="header">
         <div>
           <h1>Dashboard</h1>
-          <p class="page-subtitle">Overview of your inventory and orders.</p>
+          <p class="page-subtitle">A live overview of your catalog, stock, and orders.</p>
+          <p id="dashboard-date" class="dashboard-date"></p>
         </div>
         <div class="header-actions">
           <a class="btn btn-secondary" href="activity-log.html">View activity</a>
+          <a class="btn btn-primary" href="create-order.html">Create order</a>
         </div>
       </header>
 
       <section class="stats" aria-label="Dashboard summary">
         <article class="stat-card">
           <h3>Total products</h3>
-          <p>0</p>
+          <p data-stat="total-products">0</p>
+          <span class="stat-note">In the catalog</span>
         </article>
         <article class="stat-card">
-          <h3>Low stock items</h3>
-          <p>0</p>
+          <h3>Total orders</h3>
+          <p data-stat="total-orders">0</p>
+          <span class="stat-note">All order statuses</span>
+        </article>
+        <article class="stat-card stat-card--revenue">
+          <h3>Total revenue</h3>
+          <p data-stat="total-revenue">&#2547;0.00</p>
+          <span class="stat-note">Completed orders only</span>
         </article>
         <article class="stat-card">
-          <h3>Orders today</h3>
-          <p>0</p>
-        </article>
-        <article class="stat-card">
-          <h3>Revenue</h3>
-          <p>$0.00</p>
+          <h3>Low-stock products</h3>
+          <p data-stat="low-stock">0</p>
+          <span class="stat-note">At or below threshold</span>
         </article>
       </section>
 
       <div class="dashboard-grid">
-        <section class="card" aria-labelledby="recent-activity-heading">
+        <section class="card dashboard-card" aria-labelledby="recent-orders-heading">
           <div class="card-header">
-            <h2 id="recent-activity-heading">Recent activity</h2>
-            <a href="activity-log.html">View all</a>
+            <h2 id="recent-orders-heading">Recent orders</h2>
+            <a href="orders.html">View all orders</a>
           </div>
-          <div class="empty-state">
-            <strong>No activity yet</strong>
-            <p>Product, stock, and order events will appear here.</p>
+          <p class="section-hint recent-orders-hint">The five latest orders, newest first.</p>
+
+          <div id="recent-orders-wrap" class="dashboard-table-wrap">
+            <table class="dashboard-table recent-orders-table">
+              <caption class="sr-only">Latest five orders with status and a link to full details</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Order ID</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Order date</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-body"></tbody>
+            </table>
+          </div>
+
+          <div id="recent-orders-empty" class="empty-state" hidden>
+            <strong>No orders yet</strong>
+            <p>Create your first order to see it here.</p>
+            <a class="btn btn-primary" href="create-order.html">Create order</a>
           </div>
         </section>
 
-        <section class="card" aria-labelledby="quick-actions-heading">
+        <section class="card dashboard-card" aria-labelledby="low-stock-heading">
+          <div class="card-header">
+            <h2 id="low-stock-heading">Low-stock products</h2>
+            <a href="inventory.html">Review inventory</a>
+          </div>
+          <p id="low-stock-summary" class="section-hint"></p>
+
+          <ul id="low-stock-list" class="low-stock-list"></ul>
+
+          <div id="low-stock-empty" class="empty-state" hidden>
+            <strong>All stocked up</strong>
+            <p>No products are at or below their low-stock threshold.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card dashboard-card" aria-labelledby="top-products-heading">
+          <div class="card-header">
+            <h2 id="top-products-heading">Top-selling products</h2>
+            <span class="section-hint">From non-cancelled orders</span>
+          </div>
+
+          <div id="top-products-wrap" class="dashboard-table-wrap">
+            <table class="dashboard-table top-products-table">
+              <caption class="sr-only">Top five products by quantity sold</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Quantity sold</th>
+                  <th scope="col">Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="top-products-body"></tbody>
+            </table>
+          </div>
+
+          <div id="top-products-empty" class="empty-state" hidden>
+            <strong>No sales yet</strong>
+            <p>Top-selling products appear once orders are created.</p>
+          </div>
+        </section>
+
+        <section class="card dashboard-card" aria-labelledby="quick-actions-heading">
           <div class="card-header">
             <h2 id="quick-actions-heading">Quick actions</h2>
           </div>

@@ -2,7 +2,7 @@
 
 A lightweight inventory and order management application built with plain HTML5, CSS3, and vanilla JavaScript (ES6+). Orders, products, stock adjustments, and activity entries are persisted in the browser with LocalStorage.
 
-> **Project stage:** 8 — Product Management. Products can be added, edited, deleted, searched, filtered by category, and sorted by price or stock. Product Management, Inventory, and Orders all share the same product records. Dashboard data remains a placeholder for a later stage.
+> **Project stage:** 9 — Dashboard. The dashboard calculates live statistics from the shared products and orders, shows the latest orders, ranks top-selling products, and highlights low-stock items. All figures are derived from LocalStorage; there is no separate dashboard database.
 
 ## Tech stack
 
@@ -36,7 +36,7 @@ stockflow/
 │   └── activity-log.css        # Activity timeline
 ├── js/
 │   ├── app.js                  # Shared bootstrap and page module initialization
-│   ├── dashboard.js            # Dashboard statistics (placeholder)
+│   ├── dashboard.js            # Dynamic dashboard statistics, recent orders, top sellers, low stock
 │   ├── products.js             # Product CRUD, search, category filter, and sorting
 │   ├── inventory.js            # Inventory dashboard, stock adjustments, and history
 │   ├── orders.js               # Shared order data, rules, and Orders page
@@ -56,7 +56,7 @@ stockflow/
 
 | Page | File | Responsibility |
 | --- | --- | --- |
-| Dashboard | `pages/dashboard.html` | Summary cards and quick links (placeholder data) |
+| Dashboard | `pages/dashboard.html` | Live statistics, recent orders, top-selling products, low-stock alerts, and quick actions |
 | Products | `pages/products.html` | Product statistics, add/edit form, search, category filter, sorting, and the product table with Edit/Delete actions |
 | Inventory | `pages/inventory.html` | Stock statistics, searchable/filterable product table, threshold editing, stock adjustments, and adjustment history |
 | Orders | `pages/orders.html` | Table of all orders, statistics, search, status filter, one Create order button, View details links |
@@ -77,6 +77,17 @@ The active navigation item is marked with `class="active"` and `aria-current="pa
    - Completed: no actions, locked message
    - Cancelled: no actions, stock-restored message
 5. **Back to orders** and **Cancel** return to `orders.html`. Navigating directly to details with a missing or unknown ID shows an "Order not found" state.
+
+## How the Dashboard works
+
+1. **Total products** is the length of the shared product catalog, so deleted products are not counted.
+2. **Total orders** is the length of the shared order list and includes every status.
+3. **Total revenue** sums `totalAmount` only for orders whose status is `Completed`. Pending, Processing, and Cancelled orders contribute nothing. Dashboard amounts use BDT (`৳`) formatting.
+4. **Low-stock products** uses the shared stock status rule: stock above 0 and at or below `lowStockThreshold`. Out-of-stock products are excluded. The dashboard lists each low-stock product with its SKU, threshold, and remaining units.
+5. **Recent orders** sorts a copy of the order array by `createdAt`, newest first, and shows the first five. Each row links to the existing `order-details.html?id=ORD-xxx` page.
+6. **Top-selling products** aggregates order items by `productId` across all non-cancelled orders. Quantity sold is the sum of item quantities; revenue uses the order item's stored `subtotal`/price, so later price edits do not rewrite history. Ties are ordered by revenue and then name. Products with no sales are not shown, and an empty state appears when there are no sales.
+7. **Refresh behaviour** reads LocalStorage on every page load. Changes made in Products, Inventory, or Orders appear after navigating back to the dashboard or reloading.
+8. **No duplicate data:** the dashboard never saves products, orders, or statistics; it only reads the existing `stockflow:products` and `stockflow:orders` records.
 
 ## How Product Management works
 
@@ -129,6 +140,10 @@ Stage 5 had two ways to create an order: the persisted **Add order** dialog insi
 | Product delete guard | A product referenced by any order cannot be deleted; order items keep their own name and price snapshot. |
 | Product timestamps | Adding sets `createdAt` and `updatedAt`; editing keeps `createdAt` and refreshes `updatedAt`. |
 | Catalog sorting | Sorting works on a copy of the filtered array and never rewrites the stored product order. |
+| Revenue recognition | Dashboard revenue includes Completed orders only; Pending, Processing, and Cancelled orders are excluded. |
+| Top-seller scope | Top-selling quantities and revenue include every order except Cancelled ones and group by `productId`. |
+| Recent-order limit | The dashboard shows at most five orders, sorted by `createdAt` descending on a copy of the array. |
+| Dashboard low stock | A product is low stock only when `stock > 0` and `stock <= lowStockThreshold`; out-of-stock items are excluded. |
 
 ## Product data shape
 
@@ -220,7 +235,7 @@ Activity entries contain a unique ID, a description, a type, and an ISO timestam
 | File | Responsibility |
 | --- | --- |
 | `css/style.css` | Reset, design tokens, app shell, sidebar, header, buttons, status badges, page messages, form fields, cards, tables, toolbar, responsive rules |
-| `css/dashboard.css` | Dashboard grid and quick-action links |
+| `css/dashboard.css` | Dashboard grid, compact tables, stat notes, low-stock list, and quick-action links |
 | `css/products.css` | Product form, product table column layout, actions, and empty state |
 | `css/inventory.css` | Inventory table columns, threshold editor, stock badges, adjustment form, and history table |
 | `css/orders.css` | Order table columns, customer cell, and View details link |
@@ -235,7 +250,7 @@ Shared components live in `style.css`; page-specific files only contain rules fo
 | File | Responsibility |
 | --- | --- |
 | `js/app.js` | Seeds storage and initializes the module for the current `data-page` |
-| `js/dashboard.js` | Dashboard metrics and recent activity (placeholder) |
+| `js/dashboard.js` | Dynamic statistics, recent orders, top-selling calculation, low-stock list, BDT formatting |
 | `js/products.js` | Product statistics, add/edit form, validation, delete guard, search, category filtering, and sorting |
 | `js/inventory.js` | Inventory statistics, search/filter, threshold editing, stock adjustment validation, and history rendering |
 | `js/orders.js` | Shared order data functions (`createOrder`, `updateOrderStatus`, `cancelOrder`, lookups, formatting) and the Orders list page |
@@ -264,7 +279,23 @@ Opening `index.html` redirects to `pages/dashboard.html`. Each page can also be 
 
 ## Tested scenarios
 
-The order flow was verified in a real Chromium session with **79 automated checks**, the inventory flow with **59 automated checks**, and the product catalog with **57 automated checks**; every run had no browser console errors.
+The order flow was verified in a real Chromium session with **79 automated checks**, the inventory flow with **59**, the product catalog with **57**, and the dashboard with **37**; every run had no browser console errors.
+
+### Dashboard
+
+1. The page loads without JavaScript errors and displays the current date.
+2. Total products matches Product Management, and total orders includes every status.
+3. Revenue counts Completed orders only (`৳50.00` from the seeded data); Cancelled, Pending, and Processing orders are excluded.
+4. Low stock counts only `0 < stock <= threshold`; the out-of-stock product is excluded.
+5. Recent orders show the five newest records, newest first, with customer, date, total, correct status badge, and a working View details link.
+6. Top sellers aggregate quantities by product ID across non-cancelled orders and are sorted by quantity, then revenue.
+7. Cancelled orders contribute neither revenue nor product sales.
+8. Adding a product updates the total-product and low-stock counts after navigation.
+9. Creating an order updates total orders, recent orders, top sellers, and stock-derived low-stock counts.
+10. Cancelling that order keeps it in the order count but removes its sales and restores low stock.
+11. Completing an order adds its total to revenue.
+12. Empty products and orders show zero statistics and meaningful Recent orders, Top sellers, and Low-stock empty states.
+13. Desktop, tablet, and mobile layouts have no page-level overflow; tables scroll inside their cards and the date column folds into the order cell at tablet widths.
 
 ### Products
 
