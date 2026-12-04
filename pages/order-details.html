@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Full details for a selected StockFlow order">
+  <title>Order Details | StockFlow</title>
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/order-details.css">
+</head>
+<body data-page="order-details">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">StockFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="orders.html" class="active" aria-current="page">Orders</a>
+        <a href="activity-log.html">Activity Log</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div>
+          <h1>Order Details</h1>
+          <p class="page-subtitle">Full order information and the actions allowed for its status.</p>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-secondary" href="orders.html">Back to orders</a>
+        </div>
+      </header>
+
+      <p id="details-message" class="page-message" role="status" aria-live="polite" hidden></p>
+
+      <div id="order-details"></div>
+    </main>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

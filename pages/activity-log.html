@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="StockFlow activity history">
   <title>Activity Log | StockFlow</title>
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/activity-log.css">
 </head>
@@ -35,25 +36,15 @@
       <section class="card" aria-labelledby="activity-timeline-heading">
         <div class="card-header">
           <h2 id="activity-timeline-heading">Recent activity</h2>
+          <span id="activity-count" class="activity-count"></span>
         </div>
 
-        <ol class="timeline">
-          <li class="timeline-item">
-            <h3 class="timeline-title">Project structure organized</h3>
-            <p class="timeline-description">All application pages are now connected through the shared sidebar navigation.</p>
-            <span class="timeline-time">Today</span>
-          </li>
-          <li class="timeline-item">
-            <h3 class="timeline-title">Orders page prepared</h3>
-            <p class="timeline-description">Order filtering, period controls, and the order table are available.</p>
-            <span class="timeline-time">Today</span>
-          </li>
-          <li class="timeline-item">
-            <h3 class="timeline-title">StockFlow initialized</h3>
-            <p class="timeline-description">The application workspace and shared styles were created.</p>
-            <span class="timeline-time">Earlier</span>
-          </li>
-        </ol>
+        <div id="activity-empty" class="empty-state" hidden>
+          <strong>No activity yet</strong>
+          <p>Order and stock events will appear here as you use StockFlow.</p>
+        </div>
+
+        <ol id="activity-list" class="timeline" aria-live="polite"></ol>
       </section>
     </main>
   </div>

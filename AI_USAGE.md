@@ -93,4 +93,202 @@ This file documents where and how AI assistance was used during the project, so 
 - [ ] Desktop, tablet, and mobile layouts remain usable.
 - [ ] Approval given to proceed to the next development stage.
 
+## Stage 4 — Order Management module
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Implementing the complete order workflow with LocalStorage persistence, stock rules, status transitions, cancellation, details, activity logging, and UI.
+
+### What the AI produced
+
+- `js/storage.js`: namespaced LocalStorage API, first-run product seed, unique ID helper, and save/load functions for products, orders, and activities.
+- `js/orders.js`: complete order module with create, list, search, status filter, details, status updates, cancellation, stock validation, stock restoration, and page messages.
+- `js/activity-log.js`: shared `recordActivity()` helper plus a live Activity Log timeline with empty state.
+- `pages/orders.html`: statistics, period tabs, search/filter toolbar, order table, create-order dialog, dynamic item rows, and order-details dialog.
+- `pages/activity-log.html`: replaced the static timeline with a rendered activity list and count.
+- `css/orders.css`: order table cells, status badges, messages, dialog forms, details layout, and responsive rules.
+- `assets/images/favicon.svg`: local favicon that removes the browser's default favicon request.
+- Updated `README.md` with the order rules, data shape, LocalStorage keys, and tested scenarios.
+
+### Business rules implemented
+
+- Order IDs are generated sequentially and checked for uniqueness.
+- Stock is validated for every line before an order is written.
+- A rejected order changes neither orders nor stock.
+- Successful orders deduct stock immediately.
+- Cancelling an order restores stock once.
+- A second cancellation attempt is rejected before any stock or activity write.
+- Completed orders cannot be cancelled or moved back to Pending.
+- Invalid transitions such as Pending → Completed or Processing → Pending are rejected.
+- Activity records are created for new orders, status changes, cancellations, and stock restoration.
+
+### Testing performed
+
+Automated Chromium/CDP verification completed with **64/64 checks passing** and no browser console errors. Covered:
+
+- Seed catalog and empty order state.
+- Single-line and multi-line order creation.
+- Correct totals from product prices and quantities.
+- Stock reduction after creation.
+- Insufficient-stock rejection with unchanged data.
+- Search by order ID, customer name, and product name.
+- Status filtering and details rendering.
+- Pending → Processing → Completed workflow.
+- Invalid transition and Completed lock protection.
+- Cancellation with confirmation, stock restoration, and activity logging.
+- Repeated cancellation without a second restoration.
+- Completed-order cancellation protection.
+- Page reload persistence for orders, stock, statistics, and activities.
+- Activity Log page rendering.
+- Mobile layout with no page-level horizontal overflow.
+
+### What the AI did not do
+
+- No framework, build tool, or npm dependency was added.
+- Product CRUD and inventory management screens remain placeholders.
+- Dashboard metrics were not changed.
+- No existing order demo behavior was retained as fake data; the table now uses persisted real orders.
+
+### Human review checklist
+
+- [ ] Create an order and confirm the stock value in LocalStorage decreases.
+- [ ] Try to order more than the available stock and confirm the order is rejected.
+- [ ] Cancel an order and confirm stock is restored.
+- [ ] Cancel the same order again and confirm stock does not change.
+- [ ] Complete an order and confirm it cannot return to Pending or be cancelled.
+- [ ] Reload the page and confirm orders, stock, and activity entries persist.
+- [ ] Check the Orders page on desktop, tablet, and mobile.
+- [ ] Approval given to proceed to the next development stage.
+
+## Stage 5 — Temporary Create Order page
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Adding a separate, temporary Create Order page without connecting it to persisted products or orders.
+
+### What the AI produced
+
+- `pages/create-order.html`: customer fields, product picker, price/stock facts, live order summary, and action buttons.
+- `css/create-order.css`: page-specific form, product picker, summary, and responsive styles.
+- `js/create-order.js`: the required five temporary products, selection details, quantity validation, duplicate quantity combining, summary rendering, removal, totals, and customer validation.
+- `js/app.js`: registered the new page module and skipped storage initialization on this temporary page.
+- `pages/orders.html`: added a Create order link to the new page.
+- Updated `README.md` with the temporary page behavior and project structure.
+
+### Temporary-data boundaries
+
+- Products come from the in-memory `temporaryProducts` array.
+- No product or order data is read from LocalStorage.
+- No order is saved when Create Order is clicked.
+- A successful submission shows a preview message that explicitly says the order has not been saved.
+- The shared app bootstrap skips `storage.init()` when `data-page="create-order"`.
+- Cancel and Back to orders both return to `orders.html`.
+
+### Testing performed
+
+Automated Chromium/CDP verification completed with **46/46 checks passing** and no browser console errors. Covered:
+
+- Five temporary products plus the placeholder option.
+- Product price and stock display after selection.
+- Quantity maximum tied to available stock.
+- Over-stock rejection without adding a summary line.
+- Add product, subtotal, total, and product count.
+- Combining quantities for the same product.
+- Rejecting a combined quantity above stock.
+- Multiple product lines and total recalculation.
+- Remove product and total recalculation.
+- Customer name, email, and phone validation.
+- Success message including the total and the not-saved notice.
+- No LocalStorage keys, order records, or activity entries created.
+- Orders page link, Cancel link, Back link, and active navigation.
+- Desktop and mobile layouts with no horizontal overflow.
+
+### What the AI did not do
+
+- No real product data or LocalStorage integration was added to the create-order page.
+- No permanent order was created.
+- No new package, framework, or build tool was added.
+- The existing persisted Orders modal workflow was preserved.
+
+### Human review checklist
+
+- [ ] Orders page shows a Create order link that opens `create-order.html`.
+- [ ] All five temporary products appear in the dropdown.
+- [ ] Selecting a product shows its price and available stock.
+- [ ] Adding products calculates subtotals and the total correctly.
+- [ ] Over-stock quantities are rejected.
+- [ ] Removing a product updates the total.
+- [ ] Invalid customer details are rejected.
+- [ ] Valid details show the success preview message.
+- [ ] Cancel returns to `orders.html`.
+- [ ] The page is usable on desktop, tablet, and mobile.
+- [ ] Approval given to proceed to the next development stage.
+
+## Stage 6 — Simplified three-page order flow
+
+- **Date:** 2026-12-04
+- **Tool:** OpenCode AI coding agent
+- **Model:** DeepSeek V4.1 Flash Free
+- **Scope:** Removing the duplicate Add Order implementation, making Create Order the only creation flow, and adding a separate Order Details page.
+
+### What the AI produced
+
+- `pages/order-details.html` and `js/order-details.js`: full order details selected by `?id=ORD-xxx`, with status-based actions and a not-found state.
+- `css/order-details.css`: header, metadata grid, product table, and action styles.
+- Rewrote `js/orders.js` as the single source of order data and rules, plus the simplified Orders list page.
+- Rewrote `js/create-order.js` to use the shared product and order data instead of a temporary local product list.
+- Simplified `pages/orders.html` to statistics, search, filter, table, one Create order button, and View details links.
+- Removed the Add order button, modal, item template, details dialog, form styles, and period-tab statistics.
+- Added four sample orders and kept the six sample products in `js/storage.js`.
+- Moved shared status badges, page messages, danger buttons, and form field styles into `css/style.css`.
+- Updated `README.md` and this usage log.
+
+### Duplicate functionality removed
+
+- The Add order dialog and its form, item rows, and modal code were deleted.
+- Creation now happens only on `create-order.html`.
+- The details dialog was replaced by a dedicated page.
+- Order creation, status changes, cancellation, and stock restoration exist in one module (`js/orders.js`).
+
+### Testing performed
+
+Automated Chromium/CDP verification with **79 checks passing** and no browser console errors:
+
+- Seeded sample orders, statistics, newest-first sorting, search, and filtering.
+- One Create order button, no Add order button, and a View details link per row.
+- Product price, stock, quantity limits, over-stock rejection, subtotals, totals, combining, and removal.
+- Customer validation and successful creation.
+- Redirect to `orders.html` with a success message and clean URL.
+- Stock reduction after creation; insufficient and zero stock rejected with no changes.
+- Details page data, status badges, actions, and Back to orders.
+- Pending → Processing → Completed workflow.
+- Completed order locked against Pending and cancellation.
+- Cancellation restores stock; a second cancellation does not restore again or add activity.
+- Unknown and missing order IDs show the not-found state.
+- Reload persistence and activity log entries.
+- Desktop, tablet, and mobile layouts with no page-level overflow.
+
+### What the AI did not do
+
+- No framework, package, or build tool was added.
+- Product CRUD, inventory management, and dashboard data were not implemented or changed.
+- No files were deleted; only duplicate code and markup were removed.
+- Existing stored orders are not overwritten by the sample data.
+
+### Human review checklist
+
+- [ ] Orders page shows one Create order button and no Add order button.
+- [ ] Sample orders appear in the table with View details links.
+- [ ] Creating an order returns to Orders with a success message.
+- [ ] Stock decreases after creation and insufficient stock is rejected.
+- [ ] Details page opens the order from the URL and shows all information.
+- [ ] Pending and Processing orders show the correct actions.
+- [ ] Completed orders are locked and cannot return to Pending.
+- [ ] Cancelling restores stock once and cannot be repeated.
+- [ ] Invalid order IDs show the not-found state.
+- [ ] The pages remain usable on desktop, tablet, and mobile.
+- [ ] Approval given to proceed to the next development stage.
+
 > Update this file at the end of each stage with the prompts used, changes made, and review notes.

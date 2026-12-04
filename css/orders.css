@@ -1,64 +1,20 @@
 /* ==========================================================================
    Orders page styles
-   Shared layout and table base styles live in style.css.
+   Shared layout, tables, buttons, badges, and messages live in style.css.
    ========================================================================== */
 
-.period-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: -6px 0 20px;
-}
-
-.period-tab {
-  padding: 8px 14px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    color 150ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease;
-}
-
-.period-tab:hover {
-  color: var(--purple-500);
-  border-color: var(--purple-100);
-}
-
-.period-tab.is-active {
-  color: #ffffff;
-  background-color: var(--purple-500);
-  border-color: var(--purple-500);
-}
-
-.icon-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.icon {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
+/* Orders table ----------------------------------------------------------- */
 
 .orders-table {
-  min-width: 900px;
+  min-width: 840px;
 }
 
 .orders-table th:nth-child(1) {
-  width: 19%;
+  width: 17%;
 }
 
 .orders-table th:nth-child(2) {
-  width: 24%;
+  width: 25%;
 }
 
 .orders-table th:nth-child(3) {
@@ -66,15 +22,15 @@
 }
 
 .orders-table th:nth-child(4) {
-  width: 15%;
+  width: 12%;
 }
 
 .orders-table th:nth-child(5) {
-  width: 11%;
+  width: 12%;
 }
 
 .orders-table th:nth-child(6) {
-  width: 11%;
+  width: 14%;
 }
 
 .cell-primary {
@@ -102,11 +58,16 @@
 }
 
 .customer-avatar {
+  display: grid;
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  object-fit: cover;
+  color: var(--purple-500);
+  font-size: 12px;
+  font-weight: 700;
+  place-items: center;
   background-color: var(--purple-50);
+  border: 1px solid var(--purple-100);
   border-radius: 50%;
 }
 
@@ -114,47 +75,20 @@
   min-width: 0;
 }
 
-.status-badge {
+.btn-details {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 70px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  border-radius: 999px;
-}
-
-.status-badge--confirm {
-  color: #18794e;
-  background-color: #e7f8ef;
-}
-
-.status-badge--cancel {
-  color: #b42346;
-  background-color: #ffe8ee;
-}
-
-.status-badge--warning {
-  color: #9a6700;
-  background-color: #fff4d6;
-}
-
-.action-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-details {
   padding: 6px 12px;
   color: var(--muted);
   font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
-  cursor: pointer;
   transition:
     color 150ms ease,
     border-color 150ms ease;
@@ -163,78 +97,4 @@
 .btn-details:hover {
   color: var(--purple-500);
   border-color: var(--purple-500);
-}
-
-.kebab {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  color: var(--muted);
-  background-color: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.kebab:hover {
-  color: var(--purple-500);
-  background-color: var(--purple-50);
-}
-
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 18px;
-}
-
-.page-numbers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-}
-
-.page-step,
-.page-number {
-  padding: 4px 6px;
-  color: var(--muted);
-  font-size: 12px;
-  background-color: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.page-step:hover,
-.page-number:hover {
-  color: var(--purple-500);
-  background-color: var(--purple-50);
-}
-
-.page-number.is-active {
-  color: var(--purple-500);
-  font-weight: 700;
-  background-color: var(--purple-50);
-}
-
-.page-ellipsis {
-  padding: 0 4px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-@media (max-width: 600px) {
-  .pagination {
-    justify-content: center;
-  }
-
-  .page-numbers {
-    order: -1;
-    width: 100%;
-    justify-content: center;
-  }
 }

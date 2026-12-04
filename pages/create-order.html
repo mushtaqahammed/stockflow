@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create a new StockFlow customer order">
+  <title>Create Order | StockFlow</title>
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/create-order.css">
+</head>
+<body data-page="create-order">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">StockFlow</a>
+      <nav aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="products.html">Products</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="orders.html" class="active" aria-current="page">Orders</a>
+        <a href="activity-log.html">Activity Log</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div>
+          <h1>Create Order</h1>
+          <p class="page-subtitle">Add customer details and products. Stock is reduced when the order is created.</p>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-secondary" href="orders.html">Back to orders</a>
+        </div>
+      </header>
+
+      <form id="create-order-form" class="create-order-layout" novalidate>
+        <div class="create-order-main">
+          <section class="card" aria-labelledby="customer-heading">
+            <div class="card-header">
+              <h2 id="customer-heading">Customer information</h2>
+            </div>
+
+            <div class="customer-grid">
+              <label class="form-field" for="customer-name">
+                <span>Customer name</span>
+                <input id="customer-name" name="customerName" type="text" autocomplete="name" required>
+              </label>
+
+              <label class="form-field" for="customer-email">
+                <span>Customer email</span>
+                <input id="customer-email" name="customerEmail" type="email" autocomplete="email" required>
+              </label>
+
+              <label class="form-field" for="customer-phone">
+                <span>Customer phone</span>
+                <input id="customer-phone" name="customerPhone" type="tel" autocomplete="tel" required>
+              </label>
+            </div>
+
+            <p id="customer-error" class="form-message form-message--error" role="alert" hidden></p>
+          </section>
+
+          <section class="card" aria-labelledby="product-heading">
+            <div class="card-header">
+              <h2 id="product-heading">Product selection</h2>
+              <span class="section-hint">Live stock levels</span>
+            </div>
+
+            <div class="product-picker">
+              <label class="form-field product-picker-select" for="product-select">
+                <span>Product</span>
+                <select id="product-select">
+                  <option value="">Select a product</option>
+                </select>
+              </label>
+
+              <div class="product-facts" aria-live="polite">
+                <div class="product-fact">
+                  <span>Unit price</span>
+                  <strong id="selected-price">—</strong>
+                </div>
+                <div class="product-fact">
+                  <span>Available stock</span>
+                  <strong id="selected-stock">—</strong>
+                </div>
+              </div>
+
+              <label class="form-field product-picker-quantity" for="product-quantity">
+                <span>Quantity</span>
+                <input id="product-quantity" type="number" min="1" step="1" value="1">
+              </label>
+
+              <button id="add-product-btn" class="btn btn-secondary product-add-btn" type="button">Add Product</button>
+            </div>
+
+            <p id="product-error" class="form-message form-message--error" role="alert" hidden></p>
+          </section>
+        </div>
+
+        <aside class="card order-summary-card" aria-labelledby="summary-heading">
+          <div class="card-header">
+            <h2 id="summary-heading">Order summary</h2>
+            <span id="summary-count" class="section-hint">0 products</span>
+          </div>
+
+          <div id="summary-empty" class="empty-state">
+            <strong>No products added yet</strong>
+            <p>Choose a product, set a quantity, and select Add Product.</p>
+          </div>
+
+          <ul id="order-items" class="summary-items" hidden></ul>
+
+          <div class="summary-total">
+            <span>Total order amount</span>
+            <strong id="order-total">$0.00</strong>
+          </div>
+
+          <p id="order-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+          <p class="summary-note">
+            Stock is checked again when you create the order. If any product no longer has enough
+            stock, the order is rejected and nothing is changed.
+          </p>
+
+          <div class="summary-actions">
+            <a class="btn btn-secondary" href="orders.html">Cancel</a>
+            <button class="btn btn-primary" type="submit">Create Order</button>
+          </div>
+        </aside>
+      </form>
+    </main>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

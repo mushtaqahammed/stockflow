@@ -1,15 +1,15 @@
 # StockFlow — Smart Inventory & Order Management System
 
-A lightweight inventory and order management application built with plain HTML5, CSS3, and vanilla JavaScript (ES6+). Data will be persisted in the browser with LocalStorage.
+A lightweight inventory and order management application built with plain HTML5, CSS3, and vanilla JavaScript (ES6+). Orders, products, and activity entries are persisted in the browser with LocalStorage.
 
-> **Project stage:** 3 — Project structure and navigation. Pages are connected and responsive; only the Orders demo is interactive. Business logic will be added in later stages.
+> **Project stage:** 6 — Clean three-page order flow. Orders can be created, listed, searched, filtered, inspected, advanced, and cancelled. The duplicate Add Order dialog has been removed. Product CRUD and inventory management remain placeholders for later stages.
 
 ## Tech stack
 
 - HTML5
 - CSS3
 - Vanilla JavaScript (ES modules)
-- Browser LocalStorage (planned)
+- Browser LocalStorage
 - No frameworks, no build tools, no npm dependencies
 
 ## Project structure
@@ -21,25 +21,31 @@ stockflow/
 │   ├── dashboard.html          # Dashboard overview
 │   ├── products.html           # Product catalog
 │   ├── inventory.html          # Stock management
-│   ├── orders.html             # Order management
+│   ├── orders.html             # Order list, search, filter, statistics
+│   ├── create-order.html       # Create a new customer order
+│   ├── order-details.html      # Full details and actions for one order
 │   └── activity-log.html       # Activity history
 ├── css/
-│   ├── style.css               # Shared layout, sidebar, header, buttons, tables
+│   ├── style.css               # Shared design system and components
 │   ├── dashboard.css           # Dashboard-specific styles
 │   ├── products.css            # Products-specific styles
 │   ├── inventory.css           # Inventory-specific styles
-│   ├── orders.css              # Orders-specific styles
-│   └── activity-log.css        # Activity log-specific styles
+│   ├── orders.css              # Order table styling
+│   ├── create-order.css        # Create Order form and summary
+│   ├── order-details.css       # Order Details layout
+│   └── activity-log.css        # Activity timeline
 ├── js/
 │   ├── app.js                  # Shared bootstrap and page module initialization
-│   ├── dashboard.js            # Dashboard statistics and recent activity
-│   ├── products.js             # Product CRUD operations
-│   ├── inventory.js            # Stock management
-│   ├── orders.js               # Order rendering, filtering, and period summary
-│   ├── activity-log.js         # Activity history
-│   └── storage.js              # LocalStorage save/load helpers
+│   ├── dashboard.js            # Dashboard statistics (placeholder)
+│   ├── products.js             # Product CRUD (placeholder)
+│   ├── inventory.js            # Stock management (placeholder)
+│   ├── orders.js               # Shared order data, rules, and Orders page
+│   ├── create-order.js         # Create Order page behavior
+│   ├── order-details.js        # Order Details page behavior
+│   ├── activity-log.js         # Activity recording and timeline rendering
+│   └── storage.js              # LocalStorage keys, helpers, seed data
 ├── assets/
-│   └── images/                 # Local images and demo avatars
+│   └── images/                 # Favicon and local images
 ├── docs/                       # Project documentation and notes
 ├── README.md
 ├── AI_USAGE.md
@@ -48,40 +54,121 @@ stockflow/
 
 ## Page map
 
-| Page | File | Current state |
+| Page | File | Responsibility |
 | --- | --- | --- |
-| Dashboard | `pages/dashboard.html` | Summary cards, recent activity placeholder, quick links |
-| Products | `pages/products.html` | Product table shell with search/category controls |
+| Dashboard | `pages/dashboard.html` | Summary cards and quick links (placeholder data) |
+| Products | `pages/products.html` | Product table shell with search controls |
 | Inventory | `pages/inventory.html` | Inventory summary and stock table shell |
-| Orders | `pages/orders.html` | Working demo order table, search, status filter, period stats |
-| Activity Log | `pages/activity-log.html` | Static timeline shell |
+| Orders | `pages/orders.html` | Table of all orders, statistics, search, status filter, one Create order button, View details links |
+| Create Order | `pages/create-order.html` | Customer information, product selection, live totals, validation, order creation |
+| Order Details | `pages/order-details.html` | Full details for the order selected by `?id=ORD-xxx`, with status-based actions |
+| Activity Log | `pages/activity-log.html` | Live timeline of order and stock events |
 
-The active navigation item is marked with `class="active"` and `aria-current="page"` on each page. Navigation uses page-relative filenames such as `orders.html`, so it works from any local server path.
+The active navigation item is marked with `class="active"` and `aria-current="page"` on each page. Navigation uses page-relative filenames, so it works from any local server path.
+
+## How the three order pages work together
+
+1. **Orders** (`orders.html`) loads persisted orders and displays statistics, a searchable table, and a status filter. Its single **Create order** button opens the create page. Every row has a **View details** link.
+2. **Create Order** (`create-order.html`) collects customer name, email, and phone, then lets the user pick products and quantities. Price and available stock are shown for the selected product. Adding products builds a summary with subtotals and a total. On submit, the shared order logic re-checks stock, creates the order, reduces product stock, and redirects to `orders.html?created=ORD-xxx`.
+3. **Orders** reads the `created` query parameter, shows a success message, and removes the parameter from the URL so a refresh does not repeat it.
+4. **Order Details** (`order-details.html?id=ORD-xxx`) reads the ID from the URL and shows the customer, contact details, creation date, status, every product line with unit price, quantity and subtotal, and the total. The available actions depend on the status:
+   - Pending: **Start processing**, **Cancel order**
+   - Processing: **Mark as completed**, **Cancel order**
+   - Completed: no actions, locked message
+   - Cancelled: no actions, stock-restored message
+5. **Back to orders** and **Cancel** return to `orders.html`. Navigating directly to details with a missing or unknown ID shows an "Order not found" state.
+
+## Duplicate functionality removed
+
+Stage 5 had two ways to create an order: the persisted **Add order** dialog inside `orders.html` and the temporary **Create order** page. Stage 6 keeps only the Create Order page:
+
+- Removed the Add order button, modal, item template, and all dialog code.
+- Removed the duplicate form, item-row, and details-dialog styles.
+- Removed the period-tab statistics from the Orders page.
+- `orders.js` now contains the shared order data functions plus the Orders list page, so creating, updating, and cancelling logic exists in one place.
+
+## Business rules
+
+| Rule | Implementation |
+| --- | --- |
+| Stock reduction | `createOrder()` validates the whole order, then subtracts each quantity once. |
+| Insufficient stock | The whole order is rejected with `requested X, available Y`; no stock or order is written. |
+| Stock restoration | `cancelOrder()` returns every ordered quantity to the matching product. |
+| Single restoration | A Cancelled order returns early, so calling cancel twice does not restore stock or add activity again. |
+| Completed protection | Completed orders have no allowed next status and cannot be cancelled or returned to Pending. |
+| Workflow | Only `Pending → Processing → Completed` and `Pending/Processing → Cancelled` are allowed. |
+
+## Order data shape
+
+```js
+{
+  id: "ORD-005",
+  customerName: "Jane Doe",
+  customerEmail: "jane@example.com",
+  customerPhone: "+1 555 0199",
+  items: [
+    {
+      productId: "PROD-001",
+      productName: "Wireless Mouse",
+      quantity: 2,
+      price: 25,
+      subtotal: 50
+    }
+  ],
+  totalAmount: 50,
+  status: "Pending",
+  createdAt: "2026-12-04T10:50:00.000Z",
+  cancelledAt: null
+}
+```
+
+## LocalStorage
+
+`js/storage.js` owns all persistence and namespaces the keys:
+
+| Key | Contents |
+| --- | --- |
+| `stockflow:products` | Product catalog with stock levels and reorder points |
+| `stockflow:orders` | Created orders, newest first |
+| `stockflow:activities` | Latest 200 activity entries, newest first |
+
+On first run the module seeds six demo products and four sample orders (one Pending, one Processing, one Completed, one Cancelled) so all three order pages have data immediately. Existing data is never overwritten. If you already have orders stored from an earlier run, those orders are kept instead of the samples.
+
+Activity entries contain a unique ID, a description, a type, and an ISO timestamp. The order modules record:
+
+- New order created
+- Order status updated
+- Order cancelled
+- Stock restored after cancellation
 
 ## CSS organization
 
 | File | Responsibility |
 | --- | --- |
-| `css/style.css` | Reset, design tokens, app shell, sidebar, header, buttons, cards, toolbar, table base, responsive rules |
+| `css/style.css` | Reset, design tokens, app shell, sidebar, header, buttons, status badges, page messages, form fields, cards, tables, toolbar, responsive rules |
 | `css/dashboard.css` | Dashboard grid and quick-action links |
 | `css/products.css` | Product table column layout |
 | `css/inventory.css` | Inventory table column layout |
-| `css/orders.css` | Period tabs, order table cells, status badges, pagination |
+| `css/orders.css` | Order table columns, customer cell, and View details link |
+| `css/create-order.css` | Customer fields, product picker, and order summary layout |
+| `css/order-details.css` | Order summary header, metadata grid, items table, and actions |
 | `css/activity-log.css` | Activity timeline |
 
-Shared components stay in `style.css`; page-specific files only contain rules for their page.
+Shared components live in `style.css`; page-specific files only contain rules for their page.
 
 ## JavaScript organization
 
 | File | Responsibility |
 | --- | --- |
-| `js/app.js` | Bootstraps the storage layer and the module for the current `data-page` |
+| `js/app.js` | Seeds storage and initializes the module for the current `data-page` |
 | `js/dashboard.js` | Dashboard metrics and recent activity (placeholder) |
 | `js/products.js` | Product CRUD (placeholder) |
 | `js/inventory.js` | Stock management (placeholder) |
-| `js/orders.js` | Demo order data, table rendering, search, status filter, period stats |
-| `js/activity-log.js` | Activity history (placeholder) |
-| `js/storage.js` | LocalStorage save/load helpers (placeholder) |
+| `js/orders.js` | Shared order data functions (`createOrder`, `updateOrderStatus`, `cancelOrder`, lookups, formatting) and the Orders list page |
+| `js/create-order.js` | Product picker, stock limits, customer validation, summary totals, redirect on success |
+| `js/order-details.js` | Reads `?id=`, renders one order, and runs the status-based actions |
+| `js/activity-log.js` | `recordActivity()` shared helper and Activity Log page timeline |
+| `js/storage.js` | LocalStorage read/write API, keys, unique ID helper, seed products and sample orders |
 
 Each page declares its module through `<body data-page="...">`, so `app.js` initializes only the relevant page module. All JavaScript files use ES modules.
 
@@ -95,14 +182,29 @@ Options:
 - Python, if installed: `python -m http.server 8000`, then visit <http://localhost:8000>.
 - Any other static file server.
 
-Opening `index.html` redirects to `pages/dashboard.html`. Each page can also be opened directly through the server, for example <http://localhost:8000/pages/orders.html>.
+Opening `index.html` redirects to `pages/dashboard.html`. Each page can also be opened directly through the server, for example:
 
-## Planned stages
+- <http://localhost:8000/pages/orders.html>
+- <http://localhost:8000/pages/create-order.html>
+- <http://localhost:8000/pages/order-details.html?id=ORD-002>
 
-1. Project scaffolding — complete
-2. Order Management UI — complete
-3. Structure and navigation — complete
-4. LocalStorage persistence and product CRUD
-5. Inventory management
-6. Order creation, dashboard data, and activity logging
-7. Validation, testing, and final polish
+## Tested scenarios
+
+The three-page flow was verified in a real Chromium session with **79 automated checks** and no browser console errors:
+
+1. The seeded orders appear newest-first with correct statistics.
+2. Search by customer and by product works; the status filter and no-match state work.
+3. The Orders page has exactly one Create order button and no Add order button.
+4. Create Order validates customer name, email, and phone.
+5. Product price, available stock, and the quantity maximum are shown.
+6. Quantities above stock are rejected without adding a summary line.
+7. Subtotals, totals, duplicate-product combining, and removal recalculate correctly.
+8. Creating an order redirects to `orders.html`, shows a success message, and cleans the URL.
+9. Product stock decreases by the ordered quantities and the new order is Pending.
+10. Insufficient and zero stock are rejected at the data layer with no stock change.
+11. A Processing order can be completed; a Completed order cannot return to Pending or be cancelled.
+12. A Pending order can move to Processing and then be cancelled.
+13. Cancelling restores stock; a second cancellation does not restore it again or add activity.
+14. Unknown or missing order IDs show the not-found state.
+15. Orders, stock, statistics, and activities persist across reloads.
+16. Desktop, tablet, and mobile layouts have no page-level overflow; the Orders table and Details table stay inside their containers.

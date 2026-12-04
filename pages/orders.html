@@ -3,20 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Review and manage StockFlow orders">
+  <meta name="description" content="Browse, search, and filter StockFlow customer orders">
   <title>Orders | StockFlow</title>
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/orders.css">
 </head>
 <body data-page="orders">
-  <svg class="icon-sprite" aria-hidden="true">
-    <symbol id="i-dots" viewBox="0 0 24 24">
-      <circle cx="12" cy="5" r="1.6" fill="currentColor"></circle>
-      <circle cx="12" cy="12" r="1.6" fill="currentColor"></circle>
-      <circle cx="12" cy="19" r="1.6" fill="currentColor"></circle>
-    </symbol>
-  </svg>
-
   <div class="app">
     <aside class="sidebar">
       <a class="brand" href="dashboard.html">StockFlow</a>
@@ -33,45 +26,42 @@
       <header class="header">
         <div>
           <h1>Orders</h1>
-          <p class="page-subtitle">Review and manage customer orders.</p>
+          <p class="page-subtitle">Search, filter, and review customer orders.</p>
         </div>
         <div class="header-actions">
-          <button class="btn btn-primary" type="button">Add order</button>
+          <a class="btn btn-primary" href="create-order.html">Create order</a>
         </div>
       </header>
+
+      <p id="orders-message" class="page-message" role="status" aria-live="polite" hidden></p>
 
       <section class="stats" aria-label="Order summary">
         <article class="stat-card">
           <h3>Total orders</h3>
-          <p data-stat="total">3,922</p>
+          <p data-stat="total">0</p>
         </article>
         <article class="stat-card">
-          <h3>New orders</h3>
-          <p data-stat="new">998</p>
+          <h3>Pending orders</h3>
+          <p data-stat="pending">0</p>
+        </article>
+        <article class="stat-card">
+          <h3>Processing orders</h3>
+          <p data-stat="processing">0</p>
         </article>
         <article class="stat-card">
           <h3>Completed orders</h3>
-          <p data-stat="completed">2,899</p>
-        </article>
-        <article class="stat-card">
-          <h3>Cancelled orders</h3>
-          <p data-stat="cancelled">500</p>
+          <p data-stat="completed">0</p>
         </article>
       </section>
 
-      <div class="period-tabs" role="tablist" aria-label="Order period">
-        <button class="period-tab" type="button" role="tab" aria-selected="false" data-period="weekly">Weekly</button>
-        <button class="period-tab is-active" type="button" role="tab" aria-selected="true" data-period="monthly">Monthly</button>
-        <button class="period-tab" type="button" role="tab" aria-selected="false" data-period="yearly">Yearly</button>
-      </div>
-
       <div class="toolbar">
-        <input id="order-search" type="search" placeholder="Search your order id" aria-label="Search orders" autocomplete="off">
+        <input id="order-search" type="search" placeholder="Search by order ID, customer, or product" aria-label="Search orders" autocomplete="off">
         <select id="status-filter" aria-label="Filter orders by status">
-          <option value="all">All status</option>
-          <option value="Confirm">Confirm</option>
-          <option value="Cancel">Cancel</option>
-          <option value="Warning">Warning</option>
+          <option value="all">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
         </select>
       </div>
 
@@ -79,12 +69,13 @@
 
       <section class="table-container" aria-label="Order list">
         <table class="orders-table">
+          <caption class="sr-only">Customer orders with status and a link to full details</caption>
           <thead>
             <tr>
-              <th scope="col">Product name</th>
-              <th scope="col">Customer name</th>
-              <th scope="col">Order id</th>
-              <th scope="col">Amount</th>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Products</th>
+              <th scope="col">Total</th>
               <th scope="col">Status</th>
               <th scope="col">Action</th>
             </tr>
@@ -92,21 +83,6 @@
           <tbody id="orders-body"></tbody>
         </table>
       </section>
-
-      <nav class="pagination" aria-label="Order list pages">
-        <button class="page-step" type="button">Previous</button>
-        <div class="page-numbers">
-          <button class="page-number is-active" type="button" aria-current="page">1</button>
-          <button class="page-number" type="button">2</button>
-          <button class="page-number" type="button">3</button>
-          <span class="page-ellipsis">...</span>
-          <button class="page-number" type="button">11</button>
-          <button class="page-number" type="button">12</button>
-          <button class="page-number" type="button">13</button>
-          <button class="page-number" type="button">14</button>
-        </div>
-        <button class="page-step" type="button">Next</button>
-      </nav>
     </main>
   </div>
 

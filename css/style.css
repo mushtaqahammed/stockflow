@@ -177,6 +177,7 @@ button {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -201,6 +202,81 @@ button {
 }
 
 .btn-secondary:hover {
+  background-color: var(--purple-50);
+  border-color: var(--purple-100);
+}
+
+.btn-danger {
+  color: #ffffff;
+  background-color: #b42346;
+  border-color: #b42346;
+}
+
+.btn-danger:hover {
+  background-color: #971c3a;
+  border-color: #971c3a;
+}
+
+/* Status badges ---------------------------------------------------------- */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 999px;
+}
+
+.status-badge--pending {
+  color: #9a6700;
+  background-color: #fff4d6;
+}
+
+.status-badge--processing {
+  color: #3155a6;
+  background-color: #e8f0ff;
+}
+
+.status-badge--completed {
+  color: #18794e;
+  background-color: #e7f8ef;
+}
+
+.status-badge--cancelled {
+  color: #b42346;
+  background-color: #ffe8ee;
+}
+
+/* Page messages ---------------------------------------------------------- */
+
+.page-message {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.page-message--success {
+  color: #18794e;
+  background-color: #e7f8ef;
+  border-color: #bfe8d2;
+}
+
+.page-message--error {
+  color: #b42346;
+  background-color: #ffe8ee;
+  border-color: #ffc9d6;
+}
+
+.page-message--info {
+  color: #4a3aa8;
   background-color: var(--purple-50);
   border-color: var(--purple-100);
 }
@@ -281,6 +357,10 @@ button {
   font-size: 13px;
 }
 
+.empty-state .btn {
+  margin-top: 16px;
+}
+
 /* Forms and toolbar ------------------------------------------------------ */
 
 .toolbar {
@@ -313,6 +393,62 @@ button {
 .toolbar select:focus {
   border-color: var(--purple-500);
   outline: 2px solid var(--purple-100);
+}
+
+/* Form fields ------------------------------------------------------------ */
+
+.form-field {
+  display: grid;
+  gap: 6px;
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 11px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  background-color: var(--surface);
+  border: 1px solid #dddddd;
+  border-radius: var(--radius-sm);
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--purple-500);
+  outline: 2px solid var(--purple-100);
+}
+
+.form-field input.is-invalid,
+.form-field select.is-invalid {
+  border-color: #d35b7a;
+  background-color: #fffafb;
+}
+
+.form-message {
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.form-message--error {
+  color: #b42346;
+  background-color: #ffe8ee;
+  border-color: #ffc9d6;
+}
+
+.form-message--success {
+  color: #18794e;
+  background-color: #e7f8ef;
+  border-color: #bfe8d2;
 }
 
 /* Tables ----------------------------------------------------------------- */

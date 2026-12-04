@@ -10,6 +10,8 @@ import { storage } from './storage.js';
 import { products } from './products.js';
 import { inventory } from './inventory.js';
 import { orders } from './orders.js';
+import { createOrder } from './create-order.js';
+import { orderDetails } from './order-details.js';
 import { dashboard } from './dashboard.js';
 import { activityLog } from './activity-log.js';
 
@@ -18,6 +20,8 @@ const PAGE_MODULES = {
   products,
   inventory,
   orders,
+  'create-order': createOrder,
+  'order-details': orderDetails,
   'activity-log': activityLog,
 };
 

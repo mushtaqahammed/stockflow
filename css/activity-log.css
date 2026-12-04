@@ -2,6 +2,12 @@
    Activity log page styles
    ========================================================================== */
 
+.activity-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .timeline {
   position: relative;
   padding-left: 26px;
