@@ -41,6 +41,9 @@ let topEmpty;
 let lowStockList;
 let lowStockEmpty;
 let lowStockSummary;
+let outOfStockList;
+let outOfStockEmpty;
+let outOfStockSummary;
 
 /* Small helpers ----------------------------------------------------------- */
 
@@ -88,6 +91,17 @@ function calculateTotalRevenue(orders) {
 function calculateLowStockProducts(products) {
   return products
     .filter((product) => getStockStatus(product) === 'low')
+    .sort(
+      (first, second) =>
+        safeNumber(first.stock) - safeNumber(second.stock) ||
+        String(first.name ?? '').localeCompare(String(second.name ?? '')),
+    );
+}
+
+/** Out of stock means stock is exactly 0. */
+function calculateOutOfStockProducts(products) {
+  return products
+    .filter((product) => getStockStatus(product) === 'out')
     .sort(
       (first, second) =>
         safeNumber(first.stock) - safeNumber(second.stock) ||
@@ -166,7 +180,7 @@ function renderDate() {
   }
 }
 
-function renderStats(products, orders, lowStockProducts) {
+function renderStats(products, orders, lowStockProducts, outOfStockProducts) {
   const values = {
     'total-products': calculateTotalProducts(products),
     'total-orders': calculateTotalOrders(orders),
@@ -309,8 +323,45 @@ function renderLowStock(lowStockProducts) {
   lowStockEmpty.hidden = hasLowStock;
   lowStockSummary.textContent = hasLowStock
     ? `${lowStockProducts.length} ${pluralize(lowStockProducts.length, 'product')} ` +
-      `${lowStockProducts.length === 1 ? 'currently needs' : 'currently need'} attention.`
-    : 'No products are at or below their threshold.';
+      `${lowStockProducts.length === 1 ? 'is' : 'are'} at or below its low-stock threshold.`
+    : 'No products are at or below their low-stock threshold.';
+}
+
+function createOutOfStockItem(product) {
+  const item = document.createElement('li');
+  item.className = 'low-stock-item out-of-stock-item';
+
+  const info = document.createElement('div');
+  info.className = 'low-stock-info';
+
+  const name = document.createElement('span');
+  name.className = 'low-stock-name';
+  name.textContent = product.name ?? 'Unknown product';
+
+  const meta = document.createElement('span');
+  meta.className = 'low-stock-meta';
+  meta.textContent = `${product.sku ?? '—'} · Threshold ${safeNumber(product.lowStockThreshold)}`;
+
+  info.append(name, meta);
+
+  const count = document.createElement('span');
+  count.className = 'low-stock-pill out-of-stock-pill';
+  count.textContent = 'Out of stock';
+
+  item.append(info, count);
+  return item;
+}
+
+function renderOutOfStock(outOfStockProducts) {
+  outOfStockList.replaceChildren(...outOfStockProducts.map(createOutOfStockItem));
+
+  const hasOutOfStock = outOfStockProducts.length > 0;
+  outOfStockList.hidden = !hasOutOfStock;
+  outOfStockEmpty.hidden = hasOutOfStock;
+  outOfStockSummary.textContent = hasOutOfStock
+    ? `${outOfStockProducts.length} ${pluralize(outOfStockProducts.length, 'product')} ` +
+      `${outOfStockProducts.length === 1 ? 'is' : 'are'} out of stock.`
+    : 'No products are out of stock.';
 }
 
 export const dashboard = {
@@ -331,16 +382,21 @@ export const dashboard = {
     lowStockList = document.querySelector('#low-stock-list');
     lowStockEmpty = document.querySelector('#low-stock-empty');
     lowStockSummary = document.querySelector('#low-stock-summary');
+    outOfStockList = document.querySelector('#out-of-stock-list');
+    outOfStockEmpty = document.querySelector('#out-of-stock-empty');
+    outOfStockSummary = document.querySelector('#out-of-stock-summary');
 
     renderDate();
 
     const products = storage.getProducts();
     const orders = storage.getOrders();
     const lowStockProducts = calculateLowStockProducts(products);
+    const outOfStockProducts = calculateOutOfStockProducts(products);
 
-    renderStats(products, orders, lowStockProducts);
+    renderStats(products, orders, lowStockProducts, outOfStockProducts);
     renderRecentOrders(orders);
     renderTopProducts(calculateTopProducts(orders, products));
     renderLowStock(lowStockProducts);
+    renderOutOfStock(outOfStockProducts);
   },
 };

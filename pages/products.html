@@ -5,106 +5,231 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Manage the StockFlow product catalog">
   <title>Products | StockFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('stockflow:theme');
+      if (theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    })();
+  </script>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/products.css">
 </head>
 <body data-page="products">
   <div class="app">
-    <aside class="sidebar">
-      <a class="brand" href="dashboard.html">StockFlow</a>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 9h18" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 21V9" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-text">StockFlow</span>
+      </a>
       <nav aria-label="Main navigation">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="products.html" class="active" aria-current="page">Products</a>
-        <a href="inventory.html">Inventory</a>
-        <a href="orders.html">Orders</a>
-        <a href="activity-log.html">Activity Log</a>
+        <a href="dashboard.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M3 9l9 6 9-6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Dashboard
+        </a>
+        <a href="products.html" class="active" aria-current="page">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 7h10v10H7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 7l5 5M12 12l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Products
+        </a>
+        <a href="inventory.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Inventory
+        </a>
+        <a href="orders.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="7 7 12 12 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="12" x2="12" y2="17" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 17H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Orders
+        </a>
+        <a href="activity-log.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="12 6 16 6 16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M20 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Activity Log
+        </a>
       </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <span class="user-name">John Doe</span>
+            <span class="user-email">john@example.com</span>
+          </div>
+        </div>
+      </div>
     </aside>
 
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
     <main class="main-content">
+      <!-- Mobile header -->
+      <div class="mobile-header" style="display: none;">
+        <button class="nav-toggle" id="nav-toggle">
+          <span class="nav-toggle-icon"></span>
+        </button>
+        <h1 style="font-size: 18px; font-weight: 700; color: var(--text-primary);">Products</h1>
+      </div>
+
       <header class="header">
-        <div>
+        <div class="header-content">
           <h1>Products</h1>
           <p class="page-subtitle">Create and maintain the products you sell.</p>
         </div>
         <div class="header-actions">
-          <button id="add-product-btn" class="btn btn-primary" type="button">Add product</button>
+          <button id="add-product-btn" class="btn btn-primary" type="button">
+            <span class="icon icon-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2"/>
+                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            Add product
+          </button>
+          <button id="export-csv-btn" class="btn btn-secondary" type="button">
+            <span class="icon icon-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Export CSV
+          </button>
+          <button id="theme-toggle" class="btn btn-secondary btn-small" type="button">
+            <span class="icon icon-sm" id="theme-toggle-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Dark mode
+          </button>
         </div>
       </header>
 
       <section class="stats" aria-label="Product summary">
-        <article class="stat-card">
-          <h3>Total products</h3>
-          <p data-stat="total">0</p>
+        <article class="stat-card stat-card--products">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="stat-label">Total Products</span>
+          <p class="stat-value" data-stat="total">0</p>
         </article>
-        <article class="stat-card">
-          <h3>In stock</h3>
-          <p data-stat="in-stock">0</p>
+        <article class="stat-card stat-card--orders">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="stat-label">In Stock</span>
+          <p class="stat-value" data-stat="in-stock">0</p>
         </article>
-        <article class="stat-card">
-          <h3>Low stock</h3>
-          <p data-stat="low-stock">0</p>
+        <article class="stat-card stat-card--lowstock">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 17h5l-1.405-1.405A2 2 0 0 1 18 14.105V11h-5.436A4 4 0 0 1 12.568 7H12a4 4 0 0 0-1.678.859l-.345.579a2 2 0 0 1-1.472-1.46L10 9V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="stat-label">Low Stock</span>
+          <p class="stat-value" data-stat="low-stock">0</p>
         </article>
-        <article class="stat-card">
-          <h3>Out of stock</h3>
-          <p data-stat="out-stock">0</p>
+        <article class="stat-card stat-card--revenue">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="stat-label">Out of Stock</span>
+          <p class="stat-value" data-stat="out-stock">0</p>
         </article>
       </section>
 
+      <!-- Add Product Form -->
       <section id="product-form-card" class="card product-form-card" aria-labelledby="product-form-title" hidden>
         <div class="card-header">
-          <h2 id="product-form-title">Add product</h2>
+          <h2 id="product-form-title">Add Product</h2>
           <span class="section-hint">Stock and threshold must be whole numbers.</span>
         </div>
 
         <form id="product-form" class="product-form" novalidate>
-          <div class="form-group">
-            <label class="form-field" for="product-name">
-              <span>Product name</span>
-              <input id="product-name" type="text" autocomplete="off" aria-describedby="product-name-error" required>
-            </label>
+          <div class="form-field">
+            <span>Product Name</span>
+            <input id="product-name" type="text" autocomplete="off" aria-describedby="product-name-error" required>
             <p id="product-name-error" class="field-error" hidden></p>
           </div>
 
-          <div class="form-group">
-            <label class="form-field" for="product-sku">
-              <span>SKU</span>
-              <input id="product-sku" type="text" autocomplete="off" placeholder="ELEC-006" aria-describedby="product-sku-error" required>
-            </label>
+          <div class="form-field">
+            <span>SKU</span>
+            <input id="product-sku" type="text" autocomplete="off" placeholder="ELEC-006" aria-describedby="product-sku-error" required>
             <p id="product-sku-error" class="field-error" hidden></p>
           </div>
 
-          <div class="form-group">
-            <label class="form-field" for="product-category">
-              <span>Category</span>
-              <input id="product-category" type="text" autocomplete="off" list="category-suggestions" placeholder="Electronics" aria-describedby="product-category-error" required>
-              <datalist id="category-suggestions"></datalist>
-            </label>
+          <div class="form-field">
+            <span>Category</span>
+            <input id="product-category" type="text" autocomplete="off" list="category-suggestions" placeholder="Electronics" aria-describedby="product-category-error" required>
+            <datalist id="category-suggestions"></datalist>
             <p id="product-category-error" class="field-error" hidden></p>
           </div>
 
-          <div class="form-group">
-            <label class="form-field" for="product-price">
-              <span>Price (USD)</span>
-              <input id="product-price" type="number" min="0.01" step="0.01" inputmode="decimal" aria-describedby="product-price-error" required>
-            </label>
+          <div class="form-field">
+            <span>Price (USD)</span>
+            <input id="product-price" type="number" min="0.01" step="0.01" inputmode="decimal" aria-describedby="product-price-error" required>
             <p id="product-price-error" class="field-error" hidden></p>
           </div>
 
-          <div class="form-group">
-            <label class="form-field" for="product-stock">
-              <span>Stock quantity</span>
-              <input id="product-stock" type="number" min="0" step="1" inputmode="numeric" aria-describedby="product-stock-error" required>
-            </label>
+          <div class="form-field">
+            <span>Stock Quantity</span>
+            <input id="product-stock" type="number" min="0" step="1" inputmode="numeric" aria-describedby="product-stock-error" required>
             <p id="product-stock-error" class="field-error" hidden></p>
           </div>
 
-          <div class="form-group">
-            <label class="form-field" for="product-threshold">
-              <span>Low-stock threshold</span>
-              <input id="product-threshold" type="number" min="0" step="1" inputmode="numeric" aria-describedby="product-threshold-error" required>
-            </label>
+          <div class="form-field">
+            <span>Low Stock Threshold</span>
+            <input id="product-threshold" type="number" min="0" step="1" inputmode="numeric" aria-describedby="product-threshold-error" required>
             <p id="product-threshold-error" class="field-error" hidden></p>
           </div>
 
@@ -113,7 +238,7 @@
           <p id="product-form-message" class="form-message" role="status" aria-live="polite" hidden></p>
 
           <div class="product-form-actions">
-            <button id="product-submit" class="btn btn-primary" type="submit">Add product</button>
+            <button id="product-submit" class="btn btn-primary" type="submit">Add Product</button>
             <button id="product-cancel" class="btn btn-secondary" type="button">Cancel</button>
           </div>
         </form>
@@ -121,13 +246,58 @@
 
       <p id="products-message" class="page-message" role="status" aria-live="polite" hidden></p>
 
+      <!-- CSV Import -->
+      <section id="product-import-card" class="card product-import-card" aria-labelledby="product-import-heading" hidden>
+        <div class="card-header">
+          <h2 id="product-import-heading">Import Products from CSV</h2>
+          <span class="section-hint">Required columns: name, sku, category, price, stock, lowStockThreshold</span>
+        </div>
+
+        <form id="product-import-form" class="product-import-form" novalidate>
+          <div class="form-field">
+            <span>CSV File</span>
+            <input id="product-import-file" type="file" accept=".csv" aria-describedby="product-import-file-error" required>
+            <p id="product-import-file-error" class="field-error" hidden></p>
+          </div>
+
+          <p id="product-import-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+          <div class="product-import-actions">
+            <button id="product-import-btn" class="btn btn-primary" type="submit">Import Products</button>
+            <button id="product-import-cancel" class="btn btn-secondary" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <div id="product-import-summary" class="import-summary" hidden>
+          <h3>Import Summary</h3>
+          <ul class="import-summary-list">
+            <li><strong>Total Rows:</strong> <span id="import-total-rows">0</span></li>
+            <li><strong>Imported:</strong> <span id="import-success-count">0</span></li>
+            <li><strong>Failed:</strong> <span id="import-failed-count">0</span></li>
+          </ul>
+          <div id="import-errors" class="import-errors" hidden>
+            <h4>Validation Errors</h4>
+            <ul id="import-error-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toolbar -->
       <div class="toolbar product-toolbar">
-        <input id="product-search" type="search" placeholder="Search by product name or SKU" aria-label="Search products" autocomplete="off">
+        <div class="search-wrapper">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <input id="product-search" type="search" placeholder="Search by product name or SKU" aria-label="Search products" autocomplete="off">
+        </div>
         <select id="category-filter" aria-label="Filter products by category">
-          <option value="all">All categories</option>
+          <option value="all">All Categories</option>
         </select>
         <select id="product-sort" aria-label="Sort products">
-          <option value="default">Default order</option>
+          <option value="default">Default Order</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
           <option value="stock-asc">Stock: Low to High</option>
@@ -137,7 +307,8 @@
 
       <p id="products-status" class="sr-only" aria-live="polite"></p>
 
-      <section id="products-table-wrap" class="table-container" aria-label="Product list">
+      <!-- Product Table -->
+      <section id="products-table-wrap" class="table-container" aria-label="Product List">
         <table class="products-table">
           <caption class="sr-only">Products with SKU, category, price, stock, threshold, status, and actions</caption>
           <thead>
@@ -147,7 +318,7 @@
               <th scope="col">Category</th>
               <th scope="col">Price</th>
               <th scope="col">Stock</th>
-              <th scope="col">Low stock threshold</th>
+              <th scope="col">Threshold</th>
               <th scope="col">Status</th>
               <th scope="col">Actions</th>
             </tr>
@@ -159,7 +330,7 @@
       <div id="products-empty" class="empty-state" hidden>
         <strong id="products-empty-title">No products match your search</strong>
         <p id="products-empty-hint">Try a different product name, SKU, or category.</p>
-        <button id="clear-product-filters" class="btn btn-secondary" type="button">Clear filters</button>
+        <button id="clear-product-filters" class="btn btn-secondary" type="button">Clear Filters</button>
       </div>
     </main>
   </div>

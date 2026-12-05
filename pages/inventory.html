@@ -5,60 +5,194 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Track, adjust, and review StockFlow inventory levels">
   <title>Inventory | StockFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('stockflow:theme');
+      if (theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    })();
+  </script>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/inventory.css">
 </head>
 <body data-page="inventory">
   <div class="app">
-    <aside class="sidebar">
-      <a class="brand" href="dashboard.html">StockFlow</a>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 9h18" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 21V9" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-text">StockFlow</span>
+      </a>
       <nav aria-label="Main navigation">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="products.html">Products</a>
-        <a href="inventory.html" class="active" aria-current="page">Inventory</a>
-        <a href="orders.html">Orders</a>
-        <a href="activity-log.html">Activity Log</a>
+        <a href="dashboard.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M3 9l9 6 9-6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Dashboard
+        </a>
+        <a href="products.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 7h10v10H7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 7l5 5M12 12l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Products
+        </a>
+        <a href="inventory.html" class="active" aria-current="page">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Inventory
+        </a>
+        <a href="orders.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="7 7 12 12 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="12" x2="12" y2="17" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 17H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Orders
+        </a>
+        <a href="activity-log.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="12 6 16 6 16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M20 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Activity Log
+        </a>
       </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <span class="user-name">John Doe</span>
+            <span class="user-email">john@example.com</span>
+          </div>
+        </div>
+      </div>
     </aside>
 
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
     <main class="main-content">
+      <!-- Mobile header -->
+      <div class="mobile-header" style="display: none;">
+        <button class="nav-toggle" id="nav-toggle">
+          <span class="nav-toggle-icon"></span>
+        </button>
+        <h1 style="font-size: 18px; font-weight: 700; color: var(--text-primary);">Inventory</h1>
+      </div>
+
       <header class="header">
-        <div>
+        <div class="header-content">
           <h1>Inventory</h1>
           <p class="page-subtitle">Monitor stock levels, adjust quantities, and review stock history.</p>
         </div>
         <div class="header-actions">
-          <a class="btn btn-primary" href="#adjust-stock">Adjust stock</a>
+          <a class="btn btn-primary" href="#adjust-stock">
+            <span class="icon icon-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2"/>
+                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            Adjust Stock
+          </a>
+          <button id="theme-toggle" class="btn btn-secondary btn-small" type="button">
+            <span class="icon icon-sm" id="theme-toggle-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Dark mode
+          </button>
         </div>
       </header>
 
       <section class="stats" aria-label="Inventory summary">
-        <article class="stat-card">
-          <h3>Total products</h3>
-          <p data-stat="total">0</p>
+        <article class="stat-card stat-card--products">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="stat-label">Total Products</span>
+          <p class="stat-value" data-stat="total">0</p>
         </article>
-        <article class="stat-card">
-          <h3>In stock</h3>
-          <p data-stat="in-stock">0</p>
+        <article class="stat-card stat-card--orders">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="stat-label">In Stock</span>
+          <p class="stat-value" data-stat="in-stock">0</p>
         </article>
-        <article class="stat-card">
-          <h3>Low stock</h3>
-          <p data-stat="low-stock">0</p>
+        <article class="stat-card stat-card--lowstock">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 17h5l-1.405-1.405A2 2 0 0 1 18 14.105V11h-5.436A4 4 0 0 1 12.568 7H12a4 4 0 0 0-1.678.859l-.345.579a2 2 0 0 1-1.472-1.46L10 9V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="stat-label">Low Stock</span>
+          <p class="stat-value" data-stat="low-stock">0</p>
         </article>
-        <article class="stat-card">
-          <h3>Out of stock</h3>
-          <p data-stat="out-stock">0</p>
+        <article class="stat-card stat-card--revenue">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="stat-label">Out of Stock</span>
+          <p class="stat-value" data-stat="out-stock">0</p>
         </article>
       </section>
 
       <div class="toolbar">
-        <input id="inventory-search" type="search" placeholder="Search by product name or SKU" aria-label="Search inventory" autocomplete="off">
+        <div class="search-wrapper">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <input id="inventory-search" type="search" placeholder="Search by product name or SKU" aria-label="Search inventory" autocomplete="off">
+        </div>
         <select id="inventory-filter" aria-label="Filter inventory by stock status">
-          <option value="all">All stock</option>
-          <option value="in">In stock</option>
-          <option value="low">Low stock</option>
-          <option value="out">Out of stock</option>
+          <option value="all">All Stock</option>
+          <option value="in">In Stock</option>
+          <option value="low">Low Stock</option>
+          <option value="out">Out of Stock</option>
         </select>
       </div>
 
@@ -66,7 +200,7 @@
 
       <p id="inventory-status" class="sr-only" aria-live="polite"></p>
 
-      <section id="inventory-table-wrap" class="table-container" aria-label="Inventory list">
+      <section id="inventory-table-wrap" class="table-container" aria-label="Inventory List">
         <table class="inventory-table">
           <caption class="sr-only">Products with current stock, low-stock threshold, status, and actions</caption>
           <thead>
@@ -74,8 +208,8 @@
               <th scope="col">Product</th>
               <th scope="col">SKU</th>
               <th scope="col">Category</th>
-              <th scope="col">Current stock</th>
-              <th scope="col">Low stock threshold</th>
+              <th scope="col">Current Stock</th>
+              <th scope="col">Threshold</th>
               <th scope="col">Status</th>
               <th scope="col">Actions</th>
             </tr>
@@ -87,35 +221,36 @@
       <div id="inventory-empty" class="empty-state" hidden>
         <strong id="inventory-empty-title">No products match your search</strong>
         <p>Try a different product name, SKU, or stock filter.</p>
-        <button id="clear-inventory-filters" class="btn btn-secondary" type="button">Clear filters</button>
+        <button id="clear-inventory-filters" class="btn btn-secondary" type="button">Clear Filters</button>
       </div>
 
+      <!-- Stock Adjustment Form -->
       <section id="adjust-stock" class="card adjust-card" aria-labelledby="adjust-heading">
         <div class="card-header">
-          <h2 id="adjust-heading">Adjust stock</h2>
+          <h2 id="adjust-heading">Adjust Stock</h2>
           <span class="section-hint">Every change is saved in stock history.</span>
         </div>
 
         <form id="adjust-form" class="adjust-form" novalidate>
-          <label class="form-field" for="adjust-product">
+          <div class="form-field">
             <span>Product</span>
             <select id="adjust-product"></select>
-          </label>
+          </div>
 
-          <label class="form-field" for="adjust-type">
-            <span>Adjustment type</span>
+          <div class="form-field">
+            <span>Adjustment Type</span>
             <select id="adjust-type">
-              <option value="increase">Increase stock</option>
-              <option value="decrease">Decrease stock</option>
+              <option value="increase">Increase Stock</option>
+              <option value="decrease">Decrease Stock</option>
             </select>
-          </label>
+          </div>
 
-          <label class="form-field" for="adjust-quantity">
+          <div class="form-field">
             <span>Quantity</span>
             <input id="adjust-quantity" type="number" min="1" step="1" value="1">
-          </label>
+          </div>
 
-          <label class="form-field" for="adjust-reason">
+          <div class="form-field">
             <span>Reason</span>
             <input id="adjust-reason" type="text" list="reason-options" placeholder="New Purchase, Damaged...">
             <datalist id="reason-options">
@@ -126,19 +261,20 @@
               <option value="Lost"></option>
               <option value="Manual Adjustment"></option>
             </datalist>
-          </label>
+          </div>
 
           <p id="adjust-preview" class="stock-preview">Select a product to preview the new stock.</p>
 
           <p id="adjust-message" class="form-message" role="status" aria-live="polite" hidden></p>
 
-          <button class="btn btn-primary adjust-submit" type="submit">Update stock</button>
+          <button class="btn btn-primary adjust-submit" type="submit">Update Stock</button>
         </form>
       </section>
 
+      <!-- Stock History -->
       <section class="card history-card" aria-labelledby="history-heading">
         <div class="card-header">
-          <h2 id="history-heading">Stock adjustment history</h2>
+          <h2 id="history-heading">Stock Adjustment History</h2>
           <span id="history-count" class="section-hint">0 adjustments</span>
         </div>
 
@@ -147,13 +283,13 @@
             <caption class="sr-only">Newest stock adjustments first</caption>
             <thead>
               <tr>
-                <th scope="col">Date &amp; time</th>
+                <th scope="col">Date & Time</th>
                 <th scope="col">Product</th>
                 <th scope="col">SKU</th>
                 <th scope="col">Type</th>
                 <th scope="col">Quantity</th>
-                <th scope="col">Previous stock</th>
-                <th scope="col">New stock</th>
+                <th scope="col">Previous Stock</th>
+                <th scope="col">New Stock</th>
                 <th scope="col">Reason</th>
               </tr>
             </thead>

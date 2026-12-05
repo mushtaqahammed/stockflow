@@ -6,37 +6,35 @@
 /* Product form ------------------------------------------------------------ */
 
 .product-form-card {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .product-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-.form-group {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-}
-
 .field-error {
-  color: #b42346;
+  color: var(--danger);
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.4;
+  margin-top: 4px;
 }
 
 .form-note {
   grid-column: 1 / -1;
-  padding: 10px 12px;
-  color: var(--muted);
-  font-size: 12px;
+  padding: 12px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
   line-height: 1.5;
-  background-color: #faf9ff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  background-color: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+[data-theme="dark"] .form-note {
+  background-color: #0F172A;
+  border-color: #334155;
 }
 
 .product-form .form-message {
@@ -47,60 +45,29 @@
 .product-form-actions {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 1 / -1;
   gap: 10px;
+  margin-top: 8px;
 }
 
 /* Toolbar ----------------------------------------------------------------- */
 
 .product-toolbar {
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .product-toolbar select {
-  flex: 0 1 190px;
+  flex: 0 1 200px;
 }
 
 /* Product table ----------------------------------------------------------- */
 
 .products-table {
-  min-width: 1040px;
-}
-
-.products-table th:nth-child(1) {
-  width: 20%;
-}
-
-.products-table th:nth-child(2) {
-  width: 11%;
-}
-
-.products-table th:nth-child(3) {
-  width: 12%;
-}
-
-.products-table th:nth-child(4) {
-  width: 10%;
-}
-
-.products-table th:nth-child(5) {
-  width: 9%;
-}
-
-.products-table th:nth-child(6) {
-  width: 11%;
-}
-
-.products-table th:nth-child(7) {
-  width: 11%;
-}
-
-.products-table th:nth-child(8) {
-  width: 16%;
+  min-width: 900px;
 }
 
 .product-sku {
-  color: var(--muted);
+  color: var(--text-secondary);
   font-family: "Consolas", "Courier New", monospace;
   font-size: 12px;
   white-space: nowrap;
@@ -115,25 +82,93 @@
 .product-actions {
   display: flex;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .product-delete-btn {
-  color: #b42346;
-  border-color: #ffc9d6;
+  color: var(--danger);
+  border-color: var(--danger);
+  background-color: transparent;
 }
 
 .product-delete-btn:hover {
-  color: #b42346;
-  background-color: #ffe8ee;
-  border-color: #ffc9d6;
+  color: #FFFFFF;
+  background-color: var(--danger);
+  border-color: var(--danger);
 }
 
 #products-empty {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
   background-color: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+/* Import card ------------------------------------------------------------- */
+
+.product-import-card {
+  margin-bottom: 24px;
+}
+
+.product-import-form {
+  display: grid;
+  gap: 16px;
+}
+
+.product-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.import-summary {
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-top: 16px;
+}
+
+.import-summary h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.import-summary-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.import-summary-list li {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.import-errors {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.import-errors h4 {
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--danger);
+}
+
+.import-errors ul {
+  list-style: disc;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.import-errors ul li {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 /* Responsive -------------------------------------------------------------- */
@@ -161,10 +196,19 @@
 
   .product-toolbar {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .product-toolbar select {
     width: 100%;
     flex-basis: auto;
+  }
+
+  #products-empty {
+    margin-bottom: 22px;
+    background-color: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
   }
 }

@@ -5,75 +5,212 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Live overview of StockFlow products, stock, and orders">
   <title>Dashboard | StockFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('stockflow:theme');
+      if (theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    })();
+  </script>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body data-page="dashboard">
   <div class="app">
-    <aside class="sidebar">
-      <a class="brand" href="dashboard.html">StockFlow</a>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 9h18" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 21V9" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-text">StockFlow</span>
+      </a>
       <nav aria-label="Main navigation">
-        <a href="dashboard.html" class="active" aria-current="page">Dashboard</a>
-        <a href="products.html">Products</a>
-        <a href="inventory.html">Inventory</a>
-        <a href="orders.html">Orders</a>
-        <a href="activity-log.html">Activity Log</a>
+        <a href="dashboard.html" class="active" aria-current="page">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M3 9l9 6 9-6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Dashboard
+        </a>
+        <a href="products.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 7h10v10H7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 7l5 5M12 12l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Products
+        </a>
+        <a href="inventory.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Inventory
+        </a>
+        <a href="orders.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="7 7 12 12 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="12" x2="12" y2="17" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 17H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Orders
+        </a>
+        <a href="activity-log.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="12 6 16 6 16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M20 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Activity Log
+        </a>
+
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v0a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2-2v-6a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v0a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2-2v-5a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2-2v0" stroke="currentColor" stroke-width="2"/>
       </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <span class="user-name">John Doe</span>
+            <span class="user-email">john@example.com</span>
+          </div>
+        </div>
+      </div>
     </aside>
 
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
     <main class="main-content">
+      <!-- Mobile header -->
+      <div class="mobile-header" style="display: none;">
+        <button class="nav-toggle" id="nav-toggle">
+          <span class="nav-toggle-icon"></span>
+        </button>
+        <h1 style="font-size: 18px; font-weight: 700; color: var(--text-primary);">Dashboard</h1>
+      </div>
+
       <header class="header">
-        <div>
+        <div class="header-content">
           <h1>Dashboard</h1>
           <p class="page-subtitle">A live overview of your catalog, stock, and orders.</p>
           <p id="dashboard-date" class="dashboard-date"></p>
         </div>
         <div class="header-actions">
-          <a class="btn btn-secondary" href="activity-log.html">View activity</a>
-          <a class="btn btn-primary" href="create-order.html">Create order</a>
+          <a class="btn btn-secondary" href="activity-log.html">
+            <span class="icon icon-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="12 6 16 6 16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M20 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            View activity
+          </a>
+          <a class="btn btn-primary" href="create-order.html">
+            <span class="icon icon-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2"/>
+                <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            Create order
+          </a>
+          <button id="theme-toggle" class="btn btn-secondary btn-small" type="button">
+            <span class="icon icon-sm" id="theme-toggle-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Dark mode
+          </button>
         </div>
       </header>
 
       <section class="stats" aria-label="Dashboard summary">
-        <article class="stat-card">
-          <h3>Total products</h3>
-          <p data-stat="total-products">0</p>
-          <span class="stat-note">In the catalog</span>
+        <article class="stat-card stat-card--products">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="14" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+              <rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="stat-label">Total Products</span>
+          <p class="stat-value" data-stat="total-products">0</p>
         </article>
-        <article class="stat-card">
-          <h3>Total orders</h3>
-          <p data-stat="total-orders">0</p>
-          <span class="stat-note">All order statuses</span>
+        <article class="stat-card stat-card--orders">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="7 7 12 12 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="12" x2="12" y2="17" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 17H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="stat-label">Total Orders</span>
+          <p class="stat-value" data-stat="total-orders">0</p>
         </article>
         <article class="stat-card stat-card--revenue">
-          <h3>Total revenue</h3>
-          <p data-stat="total-revenue">&#2547;0.00</p>
-          <span class="stat-note">Completed orders only</span>
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="12" y1="1" x2="12" y2="23" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="stat-label">Total Revenue</span>
+          <p class="stat-value" data-stat="total-revenue">$0.00</p>
         </article>
-        <article class="stat-card">
-          <h3>Low-stock products</h3>
-          <p data-stat="low-stock">0</p>
-          <span class="stat-note">At or below threshold</span>
+        <article class="stat-card stat-card--lowstock">
+          <span class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 17h5l-1.405-1.405A2 2 0 0 1 18 14.105V11h-5.436A4 4 0 0 1 12.568 7H12a4 4 0 0 0-1.678.859l-.345.579a2 2 0 0 1-1.472-1.46L10 9V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="stat-label">Low Stock Alerts</span>
+          <p class="stat-value" data-stat="low-stock">0</p>
         </article>
       </section>
 
       <div class="dashboard-grid">
+        <!-- Recent Orders -->
         <section class="card dashboard-card" aria-labelledby="recent-orders-heading">
           <div class="card-header">
-            <h2 id="recent-orders-heading">Recent orders</h2>
+            <h2 id="recent-orders-heading">Recent Orders</h2>
             <a href="orders.html">View all orders</a>
           </div>
           <p class="section-hint recent-orders-hint">The five latest orders, newest first.</p>
 
-          <div id="recent-orders-wrap" class="dashboard-table-wrap">
+          <div class="table-container">
             <table class="dashboard-table recent-orders-table">
               <caption class="sr-only">Latest five orders with status and a link to full details</caption>
               <thead>
                 <tr>
                   <th scope="col">Order ID</th>
                   <th scope="col">Customer</th>
-                  <th scope="col">Order date</th>
+                  <th scope="col">Date</th>
                   <th scope="col">Total</th>
                   <th scope="col">Status</th>
                   <th scope="col">Action</th>
@@ -90,37 +227,48 @@
           </div>
         </section>
 
+        <!-- Low Stock Alerts -->
         <section class="card dashboard-card" aria-labelledby="low-stock-heading">
           <div class="card-header">
-            <h2 id="low-stock-heading">Low-stock products</h2>
+            <h2 id="low-stock-heading">Low Stock Alerts</h2>
             <a href="inventory.html">Review inventory</a>
           </div>
           <p id="low-stock-summary" class="section-hint"></p>
 
+          <h3 class="alerts-subheading">Low stock</h3>
           <ul id="low-stock-list" class="low-stock-list"></ul>
 
           <div id="low-stock-empty" class="empty-state" hidden>
-            <strong>All stocked up</strong>
+            <strong>No low-stock products</strong>
             <p>No products are at or below their low-stock threshold.</p>
+          </div>
+
+          <h3 class="alerts-subheading">Out of stock</h3>
+          <ul id="out-of-stock-list" class="low-stock-list"></ul>
+
+          <div id="out-of-stock-empty" class="empty-state" hidden>
+            <strong>No out-of-stock products</strong>
+            <p>No products are out of stock.</p>
           </div>
         </section>
       </div>
 
       <div class="dashboard-grid">
+        <!-- Top Selling Products -->
         <section class="card dashboard-card" aria-labelledby="top-products-heading">
           <div class="card-header">
-            <h2 id="top-products-heading">Top-selling products</h2>
+            <h2 id="top-products-heading">Top Selling Products</h2>
             <span class="section-hint">From non-cancelled orders</span>
           </div>
 
-          <div id="top-products-wrap" class="dashboard-table-wrap">
+          <div class="table-container">
             <table class="dashboard-table top-products-table">
               <caption class="sr-only">Top five products by quantity sold</caption>
               <thead>
                 <tr>
                   <th scope="col">Product</th>
                   <th scope="col">SKU</th>
-                  <th scope="col">Quantity sold</th>
+                  <th scope="col">Quantity Sold</th>
                   <th scope="col">Revenue</th>
                 </tr>
               </thead>
@@ -134,26 +282,47 @@
           </div>
         </section>
 
+        <!-- Quick Actions -->
         <section class="card dashboard-card" aria-labelledby="quick-actions-heading">
           <div class="card-header">
-            <h2 id="quick-actions-heading">Quick actions</h2>
+            <h2 id="quick-actions-heading">Quick Actions</h2>
           </div>
           <div class="quick-links">
             <a class="quick-link" href="products.html">
-              <span>Manage products</span>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="quick-link-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M7 7h10v10H7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span>Manage Products</span>
+              <span aria-hidden="true">→</span>
             </a>
             <a class="quick-link" href="inventory.html">
-              <span>Review inventory</span>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="quick-link-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </span>
+              <span>Review Inventory</span>
+              <span aria-hidden="true">→</span>
             </a>
             <a class="quick-link" href="orders.html">
-              <span>View orders</span>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="quick-link-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <polyline points="7 7 12 12 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span>View Orders</span>
+              <span aria-hidden="true">→</span>
             </a>
             <a class="quick-link" href="activity-log.html">
-              <span>Activity history</span>
-              <span aria-hidden="true">&rarr;</span>
+              <span class="quick-link-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M8 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span>Activity History</span>
+              <span aria-hidden="true">→</span>
             </a>
           </div>
         </section>

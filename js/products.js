@@ -9,7 +9,7 @@
  * order cannot be deleted.
  */
 
-import { storage, createId } from './storage.js';
+import { storage, createId, getStockStatus } from './storage.js';
 import { recordActivity } from './activity-log.js';
 import {
   createProductCell,
@@ -65,6 +65,17 @@ let emptyState;
 let emptyTitle;
 let emptyHint;
 let statusText;
+let exportCsvButton;
+let importCard;
+let importForm;
+let importFileInput;
+let importMessage;
+let importSummary;
+let importTotalRows;
+let importSuccessCount;
+let importFailedCount;
+let importErrorsContainer;
+let importErrorList;
 
 /* Small helpers ----------------------------------------------------------- */
 
@@ -222,6 +233,292 @@ function renderAll() {
   renderProductStats(productList);
   renderCategoryOptions();
   renderTable();
+}
+
+/* CSV export -------------------------------------------------------------- */
+
+function escapeCsvField(value) {
+  const text = String(value ?? '');
+  if (text.includes(',') || text.includes('"') || text.includes('\n') || text.includes('\r')) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+function formatCsvDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
+}
+
+function exportProductsToCsv() {
+  const visibleProducts = getVisibleProducts();
+
+  const headers = [
+    'Product',
+    'SKU',
+    'Category',
+    'Price (USD)',
+    'Stock',
+    'Low Stock Threshold',
+    'Status',
+    'Created At',
+    'Updated At',
+  ];
+
+  const rows = visibleProducts.map((product) => [
+    escapeCsvField(product.name),
+    escapeCsvField(product.sku),
+    escapeCsvField(product.category),
+    escapeCsvField(formatPrice(product.price)),
+    escapeCsvField(product.stock),
+    escapeCsvField(product.lowStockThreshold),
+    escapeCsvField(STOCK_STATUS_LABELS[getStockStatus(product)] ?? getStockStatus(product)),
+    escapeCsvField(formatCsvDate(product.createdAt)),
+    escapeCsvField(formatCsvDate(product.updatedAt)),
+  ]);
+
+  const csvContent = [headers, ...rows].map((row) => row.join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const filename = `stockflow-products-export-${today}.csv`;
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  document.body.remove(link);
+  URL.revokeObjectURL(url);
+
+  showPageMessage(
+    `Exported ${visibleProducts.length} product${visibleProducts.length === 1 ? '' : 's'} to "${filename}".`,
+    'success',
+  );
+}
+
+/* CSV import -------------------------------------------------------------- */
+
+const REQUIRED_COLUMNS = ['name', 'sku', 'category', 'price', 'stock', 'lowstockthreshold'];
+
+function parseCsv(text) {
+  const lines = text.split(/\r\n|\n/).filter((line) => line.trim() !== '');
+  if (lines.length === 0) {
+    return { headers: [], rows: [] };
+  }
+
+  const headers = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
+  const rows = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const values = parseCsvLine(lines[i]);
+    if (values.length === 0 || (values.length === 1 && values[0].trim() === '')) {
+      continue;
+    }
+    const row = {};
+    headers.forEach((header, index) => {
+      row[header] = values[index] ?? '';
+    });
+    rows.push(row);
+  }
+
+  return { headers, rows };
+}
+
+function parseCsvLine(line) {
+  const fields = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+
+    if (inQuotes) {
+      if (char === '"') {
+        if (i + 1 < line.length && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        current += char;
+      }
+    } else if (char === '"') {
+      inQuotes = true;
+    } else if (char === ',') {
+      fields.push(current);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+
+  fields.push(current);
+  return fields;
+}
+
+function validateImportRow(row, rowNumber, existingSkus, importSkus) {
+  const errors = [];
+  const name = String(row.name ?? '').trim();
+  const sku = String(row.sku ?? '').trim();
+  const category = String(row.category ?? '').trim();
+  const price = Number(row.price);
+  const stock = Number(row.stock);
+  const threshold = Number(row.lowstockthreshold);
+
+  if (name === '') {
+    errors.push(`Row ${rowNumber}: Product name is required.`);
+  }
+
+  if (sku === '') {
+    errors.push(`Row ${rowNumber}: SKU is required.`);
+  } else {
+    const duplicateInExisting = existingSkus.has(sku.toLowerCase());
+    const duplicateInImport = importSkus.has(sku.toLowerCase());
+    if (duplicateInExisting || duplicateInImport) {
+      errors.push(`Row ${rowNumber}: SKU "${sku}" is already used.`);
+    } else {
+      importSkus.add(sku.toLowerCase());
+    }
+  }
+
+  if (category === '') {
+    errors.push(`Row ${rowNumber}: Category is required.`);
+  }
+
+  if (!Number.isFinite(price) || price <= 0) {
+    errors.push(`Row ${rowNumber}: Price must be a positive number.`);
+  }
+
+  if (!Number.isInteger(stock) || stock < 0) {
+    errors.push(`Row ${rowNumber}: Stock must be a whole number of 0 or more.`);
+  }
+
+  if (!Number.isInteger(threshold) || threshold < 0) {
+    errors.push(`Row ${rowNumber}: Low-stock threshold must be a whole number of 0 or more.`);
+  }
+
+  return errors;
+}
+
+async function importProductsFromCsv(file) {
+  const text = await file.text();
+  const { headers, rows } = parseCsv(text);
+
+  // Validate headers.
+  const missingColumns = REQUIRED_COLUMNS.filter(
+    (col) => !headers.includes(col),
+  );
+
+  if (missingColumns.length > 0) {
+    return {
+      total: 0,
+      success: 0,
+      failed: 0,
+      errors: [`Missing required columns: ${missingColumns.join(', ')}`],
+    };
+  }
+
+  const existingProducts = storage.getProducts();
+  const existingSkus = new Set(
+    existingProducts.map((p) => String(p.sku ?? '').trim().toLowerCase()),
+  );
+  const importSkus = new Set();
+
+  const imported = [];
+  const errors = [];
+
+  rows.forEach((row, index) => {
+    const rowNumber = index + 2; // Account for header row
+    const rowErrors = validateImportRow(row, rowNumber, existingSkus, importSkus);
+
+    if (rowErrors.length > 0) {
+      errors.push(...rowErrors);
+      return;
+    }
+
+    imported.push({
+      name: String(row.name).trim(),
+      sku: String(row.sku).trim(),
+      category: String(row.category).trim(),
+      price: Number(row.price),
+      stock: Number(row.stock),
+      lowStockThreshold: Number(row.lowstockthreshold),
+    });
+  });
+
+  const now = new Date().toISOString();
+  const newProducts = imported.map((product) => ({
+    id: createId('PROD'),
+    ...product,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  let savedProducts = [];
+  if (newProducts.length > 0) {
+    savedProducts = [...existingProducts, ...newProducts];
+    storage.saveProducts(savedProducts);
+    productList = savedProducts;
+
+    newProducts.forEach((product) => {
+      recordActivity(
+        `Product ${product.name} (${product.sku}) imported via CSV.`,
+        'product-created',
+      );
+    });
+  }
+
+  return {
+    total: rows.length,
+    success: newProducts.length,
+    failed: errors.length,
+    errors,
+  };
+}
+
+function showImportSummary(result) {
+  importTotalRows.textContent = String(result.total);
+  importSuccessCount.textContent = String(result.success);
+  importFailedCount.textContent = String(result.failed);
+
+  importErrorList.replaceChildren();
+  if (result.errors.length > 0) {
+    importErrorsContainer.hidden = false;
+    result.errors.forEach((error) => {
+      const li = document.createElement('li');
+      li.textContent = error;
+      importErrorList.append(li);
+    });
+  } else {
+    importErrorsContainer.hidden = true;
+  }
+
+  importSummary.hidden = false;
+  importSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  if (result.success > 0) {
+    renderAll();
+    showPageMessage(
+      `Imported ${result.success} product${result.success === 1 ? '' : 's'} successfully.`,
+      'success',
+    );
+  }
+
+  if (result.failed > 0) {
+    showPageMessage(
+      `${result.failed} row${result.failed === 1 ? '' : 's'} failed validation. See the import summary above.`,
+      'error',
+    );
+  }
+}
+
+function hideImportSummary() {
+  importSummary.hidden = true;
+  importForm.reset();
+  hideMessage(importMessage);
 }
 
 /* Product form ------------------------------------------------------------ */
@@ -504,6 +801,52 @@ function bindEvents() {
 
   document.querySelector('#clear-product-filters').addEventListener('click', clearFilters);
 
+  exportCsvButton.addEventListener('click', exportProductsToCsv);
+
+  importForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    hideMessage(importMessage);
+
+    const file = importFileInput.files?.[0];
+    if (!file) {
+      setMessage(importMessage, 'Please choose a CSV file.', 'error', 'form-message');
+      importFileInput.focus();
+      return;
+    }
+
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      setMessage(importMessage, 'Please select a valid CSV file.', 'error', 'form-message');
+      importFileInput.focus();
+      return;
+    }
+
+    importFileInput.disabled = true;
+    const submitButton = document.querySelector('#product-import-btn');
+    submitButton.disabled = true;
+    submitButton.setAttribute('aria-busy', 'true');
+
+    try {
+      const result = await importProductsFromCsv(file);
+      showImportSummary(result);
+    } catch (error) {
+      console.error('[StockFlow] CSV import failed:', error);
+      setMessage(
+        importMessage,
+        'Import failed. Please try again.',
+        'error',
+        'form-message',
+      );
+    } finally {
+      importFileInput.disabled = false;
+      submitButton.disabled = false;
+      submitButton.removeAttribute('aria-busy');
+    }
+  });
+
+  document.querySelector('#product-import-cancel').addEventListener('click', () => {
+    hideImportSummary();
+  });
+
   // Rows are re-rendered often, so listen on the table body instead.
   tableBody.addEventListener('click', (event) => {
     const editButton = event.target.closest('[data-edit-product]');
@@ -555,6 +898,17 @@ export const products = {
     emptyTitle = document.querySelector('#products-empty-title');
     emptyHint = document.querySelector('#products-empty-hint');
     statusText = document.querySelector('#products-status');
+    exportCsvButton = document.querySelector('#export-csv-btn');
+    importCard = document.querySelector('#product-import-card');
+    importForm = document.querySelector('#product-import-form');
+    importFileInput = document.querySelector('#product-import-file');
+    importMessage = document.querySelector('#product-import-message');
+    importSummary = document.querySelector('#product-import-summary');
+    importTotalRows = document.querySelector('#import-total-rows');
+    importSuccessCount = document.querySelector('#import-success-count');
+    importFailedCount = document.querySelector('#import-failed-count');
+    importErrorsContainer = document.querySelector('#import-errors');
+    importErrorList = document.querySelector('#import-error-list');
 
     if (!tableBody) {
       return;

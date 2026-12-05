@@ -5,42 +5,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="StockFlow activity history">
   <title>Activity Log | StockFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var theme = localStorage.getItem('stockflow:theme');
+      if (theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    })();
+  </script>
   <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/activity-log.css">
 </head>
 <body data-page="activity-log">
   <div class="app">
-    <aside class="sidebar">
-      <a class="brand" href="dashboard.html">StockFlow</a>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M3 9h18" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 21V9" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-text">StockFlow</span>
+      </a>
       <nav aria-label="Main navigation">
-        <a href="dashboard.html">Dashboard</a>
-        <a href="products.html">Products</a>
-        <a href="inventory.html">Inventory</a>
-        <a href="orders.html">Orders</a>
-        <a href="activity-log.html" class="active" aria-current="page">Activity Log</a>
+        <a href="dashboard.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M3 9l9 6 9-6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Dashboard
+        </a>
+        <a href="products.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 7h10v10H7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 7l5 5M12 12l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          Products
+        </a>
+        <a href="inventory.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="8" r="7" stroke="currentColor" stroke-width="2"/>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          Inventory
+        </a>
+        <a href="orders.html">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="7 7 12 12 17 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="12" x2="12" y2="17" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 17H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Orders
+        </a>
+        <a href="activity-log.html" class="active" aria-current="page">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 6H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="12 6 16 6 16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 6H10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M20 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          Activity Log
+        </a>
       </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">JD</div>
+          <div class="user-info">
+            <span class="user-name">John Doe</span>
+            <span class="user-email">john@example.com</span>
+          </div>
+        </div>
+      </div>
     </aside>
 
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
     <main class="main-content">
+      <!-- Mobile header -->
+      <div class="mobile-header" style="display: none;">
+        <button class="nav-toggle" id="nav-toggle">
+          <span class="nav-toggle-icon"></span>
+        </button>
+        <h1 style="font-size: 18px; font-weight: 700; color: var(--text-primary);">Activity Log</h1>
+      </div>
+
       <header class="header">
-        <div>
+        <div class="header-content">
           <h1>Activity Log</h1>
           <p class="page-subtitle">A chronological history of actions in StockFlow.</p>
         </div>
         <div class="header-actions">
-          <a class="btn btn-secondary" href="dashboard.html">Back to dashboard</a>
+          <a class="btn btn-secondary" href="dashboard.html">
+            <span class="icon icon-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Back to Dashboard
+          </a>
+          <button id="theme-toggle" class="btn btn-secondary btn-small" type="button">
+            <span class="icon icon-sm" id="theme-toggle-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Dark mode
+          </button>
         </div>
       </header>
 
       <section class="card" aria-labelledby="activity-timeline-heading">
         <div class="card-header">
-          <h2 id="activity-timeline-heading">Recent activity</h2>
+          <h2 id="activity-timeline-heading">Recent Activity</h2>
           <span id="activity-count" class="activity-count"></span>
         </div>
 
         <div id="activity-empty" class="empty-state" hidden>
-          <strong>No activity yet</strong>
+          <strong>No Activity Yet</strong>
           <p>Order and stock events will appear here as you use StockFlow.</p>
         </div>
 

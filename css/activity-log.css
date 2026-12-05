@@ -3,14 +3,14 @@
    ========================================================================== */
 
 .activity-count {
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
   font-weight: 500;
 }
 
 .timeline {
   position: relative;
-  padding-left: 26px;
+  padding-left: 28px;
   list-style: none;
 }
 
@@ -19,9 +19,9 @@
   position: absolute;
   top: 6px;
   bottom: 6px;
-  left: 5px;
+  left: 6px;
   width: 2px;
-  background-color: var(--line);
+  background-color: var(--border);
 }
 
 .timeline-item {
@@ -37,11 +37,11 @@
   content: "";
   position: absolute;
   top: 4px;
-  left: -26px;
+  left: -16px;
   width: 12px;
   height: 12px;
   background-color: var(--surface);
-  border: 3px solid var(--purple-500);
+  border: 3px solid var(--primary);
   border-radius: 50%;
   box-sizing: border-box;
 }
@@ -49,17 +49,19 @@
 .timeline-title {
   margin-bottom: 4px;
   font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .timeline-description {
-  color: var(--muted);
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .timeline-time {
   display: inline-block;
   margin-top: 6px;
-  color: var(--purple-500);
+  color: var(--primary);
   font-size: 12px;
   font-weight: 600;
 }

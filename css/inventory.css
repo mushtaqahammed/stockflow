@@ -6,39 +6,11 @@
 /* Inventory table --------------------------------------------------------- */
 
 .inventory-table {
-  min-width: 940px;
-}
-
-.inventory-table th:nth-child(1) {
-  width: 19%;
-}
-
-.inventory-table th:nth-child(2) {
-  width: 11%;
-}
-
-.inventory-table th:nth-child(3) {
-  width: 12%;
-}
-
-.inventory-table th:nth-child(4) {
-  width: 11%;
-}
-
-.inventory-table th:nth-child(5) {
-  width: 17%;
-}
-
-.inventory-table th:nth-child(6) {
-  width: 11%;
-}
-
-.inventory-table th:nth-child(7) {
-  width: 19%;
+  min-width: 860px;
 }
 
 .sku-cell {
-  color: var(--muted);
+  color: var(--text-secondary);
   font-family: "Consolas", "Courier New", monospace;
   font-size: 12px;
   white-space: nowrap;
@@ -52,43 +24,44 @@
 .threshold-editor {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .threshold-input {
-  width: 64px;
-  padding: 7px 8px;
-  color: var(--ink);
+  width: 72px;
+  padding: 8px 10px;
+  color: var(--text-primary);
   font: inherit;
-  font-size: 12px;
-  background-color: var(--surface);
-  border: 1px solid #dddddd;
-  border-radius: 6px;
+  font-size: 13px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .threshold-input:focus {
-  border-color: var(--purple-500);
-  outline: 2px solid var(--purple-100);
+  border-color: var(--primary);
+  outline: 2px solid rgba(37, 99, 235, 0.1);
 }
 
 .row-actions {
   display: flex;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 #inventory-empty {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
   background-color: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
 }
 
 /* Adjustment form --------------------------------------------------------- */
 
 .adjust-card,
 .history-card {
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .adjust-form {
@@ -98,7 +71,7 @@
 }
 
 .adjust-form .form-field:first-child,
-.adjust-form .form-field:nth-child(4),
+.adjust-form .form-field:nth-child(3),
 .adjust-form .stock-preview,
 .adjust-form .form-message,
 .adjust-submit {
@@ -107,19 +80,29 @@
 
 .stock-preview {
   margin: 0;
-  padding: 10px 12px;
-  color: #4a3aa8;
+  padding: 12px 16px;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
-  background-color: var(--purple-50);
-  border: 1px solid var(--purple-100);
-  border-radius: var(--radius-sm);
+  background-color: #DBEAFE;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+[data-theme="dark"] .stock-preview {
+  background-color: #1E3A8A;
+  color: #93C5FD;
 }
 
 .stock-preview--invalid {
-  color: #b42346;
-  background-color: #ffe8ee;
-  border-color: #ffc9d6;
+  color: #991B1B;
+  background-color: #FEE2E2;
+  border-color: #FCA5A5;
+}
+
+[data-theme="dark"] .stock-preview--invalid {
+  background-color: #450A0A;
+  color: #FCA5A5;
 }
 
 .adjust-submit {
@@ -137,43 +120,11 @@
 }
 
 .history-table {
-  min-width: 900px;
-}
-
-.history-table th:nth-child(1) {
-  width: 15%;
-}
-
-.history-table th:nth-child(2) {
-  width: 16%;
-}
-
-.history-table th:nth-child(3) {
-  width: 10%;
-}
-
-.history-table th:nth-child(4) {
-  width: 9%;
-}
-
-.history-table th:nth-child(5) {
-  width: 8%;
-}
-
-.history-table th:nth-child(6) {
-  width: 8%;
-}
-
-.history-table th:nth-child(7) {
-  width: 8%;
-}
-
-.history-table th:nth-child(8) {
-  width: 26%;
+  min-width: 800px;
 }
 
 .history-date {
-  color: var(--muted);
+  color: var(--text-secondary);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -182,22 +133,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 74px;
-  padding: 4px 9px;
+  min-width: 70px;
+  padding: 4px 10px;
   font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
   border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 .adjustment-type--increase {
-  color: #18794e;
-  background-color: #e7f8ef;
+  color: var(--success);
+  background-color: var(--success-bg);
 }
 
 .adjustment-type--decrease {
-  color: #b42346;
-  background-color: #ffe8ee;
+  color: var(--danger);
+  background-color: var(--danger-bg);
 }
 
 .history-quantity {
@@ -206,11 +159,11 @@
 }
 
 .history-quantity--increase {
-  color: #18794e;
+  color: var(--success);
 }
 
 .history-quantity--decrease {
-  color: #b42346;
+  color: var(--danger);
 }
 
 .history-new-stock {
@@ -225,7 +178,7 @@
   }
 
   .adjust-form .form-field:first-child,
-  .adjust-form .form-field:nth-child(4),
+  .adjust-form .form-field:nth-child(3),
   .adjust-form .stock-preview,
   .adjust-form .form-message,
   .adjust-submit {
