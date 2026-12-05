@@ -251,38 +251,41 @@ function formatCsvDate(value) {
 }
 
 function exportProductsToCsv() {
-  const visibleProducts = getVisibleProducts();
+  const allProducts = storage.getProducts();
+
+  if (allProducts.length === 0) {
+    showPageMessage('No products to export.', 'error');
+    return;
+  }
 
   const headers = [
-    'Product',
+    'Product ID',
+    'Product Name',
     'SKU',
     'Category',
-    'Price (USD)',
-    'Stock',
+    'Price',
+    'Stock Quantity',
     'Low Stock Threshold',
-    'Status',
-    'Created At',
-    'Updated At',
   ];
 
-  const rows = visibleProducts.map((product) => [
+  const rows = allProducts.map((product) => [
+    escapeCsvField(product.id),
     escapeCsvField(product.name),
     escapeCsvField(product.sku),
     escapeCsvField(product.category),
-    escapeCsvField(formatPrice(product.price)),
-    escapeCsvField(product.stock),
-    escapeCsvField(product.lowStockThreshold),
-    escapeCsvField(STOCK_STATUS_LABELS[getStockStatus(product)] ?? getStockStatus(product)),
-    escapeCsvField(formatCsvDate(product.createdAt)),
-    escapeCsvField(formatCsvDate(product.updatedAt)),
+    String(product.price),
+    String(product.stock),
+    String(product.lowStockThreshold),
   ]);
 
   const csvContent = [headers, ...rows].map((row) => row.join(',')).join('\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+  // Prepend UTF-8 BOM so Excel correctly detects the encoding.
+  const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
 
   const today = new Date().toISOString().slice(0, 10);
-  const filename = `stockflow-products-export-${today}.csv`;
+  const filename = `stockflow-products-${today}.csv`;
 
   const link = document.createElement('a');
   link.href = url;
@@ -293,7 +296,7 @@ function exportProductsToCsv() {
   URL.revokeObjectURL(url);
 
   showPageMessage(
-    `Exported ${visibleProducts.length} product${visibleProducts.length === 1 ? '' : 's'} to "${filename}".`,
+    `Exported ${allProducts.length} product${allProducts.length === 1 ? '' : 's'} to "${filename}".`,
     'success',
   );
 }
@@ -303,7 +306,10 @@ function exportProductsToCsv() {
 const REQUIRED_COLUMNS = ['name', 'sku', 'category', 'price', 'stock', 'lowstockthreshold'];
 
 function parseCsv(text) {
-  const lines = text.split(/\r\n|\n/).filter((line) => line.trim() !== '');
+  // Strip UTF-8 BOM if present (common in Excel-exported CSV files).
+  // String.trim() does not remove BOM, so we handle it explicitly.
+  const cleaned = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+  const lines = cleaned.split(/\r\n|\n/).filter((line) => line.trim() !== '');
   if (lines.length === 0) {
     return { headers: [], rows: [] };
   }
@@ -845,6 +851,16 @@ function bindEvents() {
 
   document.querySelector('#product-import-cancel').addEventListener('click', () => {
     hideImportSummary();
+    importCard.hidden = true;
+  });
+
+  document.querySelector('#import-csv-btn')?.addEventListener('click', () => {
+    const isHidden = importCard.hidden;
+    importCard.hidden = !isHidden;
+    if (!isHidden) {
+      hideImportSummary();
+      importFileInput.value = '';
+    }
   });
 
   // Rows are re-rendered often, so listen on the table body instead.

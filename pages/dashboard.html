@@ -83,10 +83,6 @@
           </span>
           Activity Log
         </a>
-
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v0a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2-2v-6a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v0a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2-2v-5a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v0a2 2 0 0 1 2-2v0a2 2 0 0 1 2-2v0" stroke="currentColor" stroke-width="2"/>
       </nav>
       <div class="sidebar-footer">
         <div class="user-profile">
@@ -203,21 +199,23 @@
           </div>
           <p class="section-hint recent-orders-hint">The five latest orders, newest first.</p>
 
-          <div class="table-container">
-            <table class="dashboard-table recent-orders-table">
-              <caption class="sr-only">Latest five orders with status and a link to full details</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Order ID</th>
-                  <th scope="col">Customer</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Total</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody id="recent-orders-body"></tbody>
-            </table>
+          <div id="recent-orders-wrap">
+            <div class="table-container">
+              <table class="dashboard-table recent-orders-table">
+                <caption class="sr-only">Latest five orders with status and a link to full details</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Order ID</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-orders-body"></tbody>
+              </table>
+            </div>
           </div>
 
           <div id="recent-orders-empty" class="empty-state" hidden>
@@ -258,22 +256,24 @@
         <section class="card dashboard-card" aria-labelledby="top-products-heading">
           <div class="card-header">
             <h2 id="top-products-heading">Top Selling Products</h2>
-            <span class="section-hint">From non-cancelled orders</span>
+            <span class="section-hint">From completed orders</span>
           </div>
 
-          <div class="table-container">
-            <table class="dashboard-table top-products-table">
-              <caption class="sr-only">Top five products by quantity sold</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Product</th>
-                  <th scope="col">SKU</th>
-                  <th scope="col">Quantity Sold</th>
-                  <th scope="col">Revenue</th>
-                </tr>
-              </thead>
-              <tbody id="top-products-body"></tbody>
-            </table>
+          <div id="top-products-wrap">
+            <div class="table-container">
+              <table class="dashboard-table top-products-table">
+                <caption class="sr-only">Top five products by quantity sold</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">SKU</th>
+                    <th scope="col">Quantity Sold</th>
+                    <th scope="col">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="top-products-body"></tbody>
+              </table>
+            </div>
           </div>
 
           <div id="top-products-empty" class="empty-state" hidden>

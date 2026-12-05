@@ -118,7 +118,8 @@ function getLatestOrders(orders) {
 
 /**
  * Aggregates sold quantities and revenue by product ID.
- * Cancelled orders are excluded before any item is read.
+ * Only Completed orders are included; Pending, Processing, and Cancelled
+ * orders are excluded before any item is read.
  * The order item snapshot is used when a product was later removed.
  */
 function calculateTopProducts(orders, products) {
@@ -126,7 +127,7 @@ function calculateTopProducts(orders, products) {
   const totals = new Map();
 
   orders
-    .filter((order) => order?.status !== ORDER_STATUS.CANCELLED)
+    .filter((order) => order?.status === ORDER_STATUS.COMPLETED)
     .forEach((order) => {
       (order.items ?? []).forEach((item) => {
         const productId = item?.productId;
